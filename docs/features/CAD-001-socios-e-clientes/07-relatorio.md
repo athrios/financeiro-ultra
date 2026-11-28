@@ -1,6 +1,6 @@
 # Relatório da entrega · CAD-001 (Sócios, Clientes e Recebedores)
 
-Data: 27/11/2026. Para o responsável pelo produto.
+Data: 28/11/2026. Para o responsável pelo produto.
 
 ## 1. O que foi entregue
 
@@ -27,12 +27,12 @@ Três cadastros prontos, mais uma lista de consulta de apelidos. Nenhum cálculo
 - **Banco:** 4 alterações novas no banco de dados (migrations com as tabelas, regras e funções dos três cadastros). Nada foi aplicado no Supabase hospedado.
 - **Testes (rodada final 4d):** banco 1272 de 1272; lint e tipos sem erro; 932 testes unitários em 50 arquivos; build e checagem de segredos no pacote ok; ponta a ponta 200 de 200 em 10 arquivos. Um teste falhou na primeira execução por dado de teste desatualizado e foi corrigido e revalidado.
 - **Segurança:** **LIBERADO** (`05-seguranca.md`). Nenhum risco crítico, alto, médio ou baixo aberto, só informativos.
-- **QA:** **APROVADO COM RESSALVAS** (`06-qa.md`). Sem bug crítico, alto ou médio. A ressalva principal é que o que só o navegador mostra ainda não foi conferido. Se um passo de fluxo principal falhar na sua conferência, o veredito pode virar reprovado.
+- **QA:** sem bug crítico, alto ou médio (`06-qa.md`). Aprovado pela conferência do responsável no navegador (29 passos, 28/11/2026: "Teste realizado e aprovado"); veredito final na seção 15 do `06-qa.md`.
 
 ## 3. O que depende de você (em ordem)
 
-1. **Conferir no navegador.** Roteiro de 29 passos, sem precisar programar, em `docs/features/CAD-001-socios-e-clientes/06-qa.md`, seção 12. Use só os dados de teste do sistema. Esforço: o roteiro pede subir o banco local e o sistema pelo PowerShell (passos 1 a 4). Não religue pelo Docker os containers de outros projetos que foram pausados para liberar as portas do banco local; o orquestrador os religa no fim da conferência.
-2. **Confirmar o merge na main.** A branch `cad-001/socios-clientes` está no GitHub com dois commits (`b6ea1cb`, código, banco e testes; `2f26995`, documentação e decisões RAT-D023 a RAT-D026). A main não mudou. Atenção: a branch foi criada em cima dos dois commits da E9 da FND (Render, Next 16.4.6 e zod), que estão só na branch `fnd-001/e9`. Um merge da CAD leva esses dois commits junto.
+1. **Conferir no navegador: feito em 28/11/2026.** Você executou o roteiro de 29 passos (`06-qa.md`, seção 12) e aprovou.
+2. **Merge na main: autorizado por você depois da conferência aprovada.** A branch `cad-001/socios-clientes` está no GitHub com dois commits (`b6ea1cb`, código, banco e testes; `2f26995`, documentação e decisões RAT-D023 a RAT-D026). A main não mudou. Atenção: a branch foi criada em cima dos dois commits da E9 da FND (Render, Next 16.4.6 e zod), que estão só na branch `fnd-001/e9`. Um merge da CAD leva esses dois commits junto.
 3. **Fechamento da FND na Vercel (adiado por você, não feito).** Voltar os textos do Render (README, checklist, CLAUDE.md, RAT-D022 e P-26) para a Vercel, registrar que os membros são cadastrados pelo painel e levar a correção do Next 16.4.6 para a main. DECISÃO PENDENTE: quando fazer. A Vercel precisa estar resolvida antes do item 4, para não publicar no provedor errado; o item 2 só se liga a isso porque leva junto os dois commits da E9.
 4. **E11: aplicar as 4 migrations no Supabase hospedado e publicar.** Só você autoriza e executa.
 5. **Valores de exemplo antigos no histórico público do GitHub** (um CPF, um CNPJ e um e-mail genérico da FND, trocados nos arquivos desta feature; restam 3 ocorrências nos docs da FND e no legado, ver seção 5). A segurança não recomenda reescrever o histórico. DECISÃO PENDENTE: aceitar ou não.
@@ -55,4 +55,5 @@ Três cadastros prontos, mais uma lista de consulta de apelidos. Nenhum cálculo
 - O risco R-A06 do plano ainda cita os 4 tipos antigos de apelido. Texto desatualizado; o plano só muda a seu pedido.
 - R4D-25: o comando que cria os usuários de teste e o teste automático tratam espaços no começo ou no fim da senha de forma diferente; evite espaço nas pontas da senha de teste. É ferramenta da FND, não defeito do app.
 - Fora desta branch, `03-ui-ux.md` (linha 21) e `05-seguranca.md` (linha 328) da FND e o seed de `docs/legado` ainda têm valores de exemplo antigos.
+- Na conferência, em `npm run dev`, apareceu um aviso só de desenvolvimento no console (biblioteca de componentes): nos formulários de login e de recuperar senha, o valor inicial do e-mail muda depois de um login recusado. Não quebra nada, o e-mail continua preenchido, e não aparece em `npm run start`. É código da FND; fica para o fechamento da FND.
 - Uma instabilidade de 30 s apareceu uma vez no teste de acesso. O limite foi elevado para 90 s e a execução isolada passou; o fim da instabilidade é esperado, não provado por repetição. Observação baixa.
