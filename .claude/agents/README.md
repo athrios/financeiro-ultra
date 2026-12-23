@@ -22,6 +22,8 @@ O segundo arquivo contém um trecho recomendado para mesclar ao `CLAUDE.md` exis
 - `seguranca`
 - `qa`
 - `relator`
+- `arquiteto-sistema` — estuda código e arquitetura de ponta a ponta
+- `plano-continuidade` — transcreve esse estudo em diagnóstico e plano de continuidade
 
 ## Brain esperado
 

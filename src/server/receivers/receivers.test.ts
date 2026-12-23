@@ -161,7 +161,7 @@ describe("saveReceiver", () => {
       code: "CONFLICT",
       hint: "IDENTIFIER_TAKEN",
       field: "identifiers",
-      message: "Esta chave Pix já está cadastrada no recebedor Titular Fictício A, do sócio Sócio Exemplo A.",
+      message: "Esta chave Pix já está cadastrada na conta Titular Fictício A, do sócio Sócio Exemplo A.",
       details: { identifierType: "PIX_KEY", owner: { id: RECEIVER_ID, name: "Titular Fictício A", partnerName: "Sócio Exemplo A", active: true } },
     });
   });
@@ -172,7 +172,7 @@ describe("saveReceiver", () => {
     });
     const input = receiverSaveSchema.parse({ partnerId: PARTNER_A, holderName: "Titular", identifiers: [] });
     await expect(saveReceiver({ supabase: fake.client, correlationId: null }, input)).rejects.toMatchObject({
-      message: "O sócio Sócio Exemplo C está inativo. Reative o sócio antes de cadastrar ou reativar um recebedor.",
+      message: "O sócio Sócio Exemplo C está inativo. Reative o sócio antes de cadastrar ou reativar uma conta.",
     });
   });
 
@@ -225,7 +225,7 @@ describe("setReceiverActive", () => {
     const fake = createFakeSupabase({ rpc: { set_receiver_active: () => fail(dbError("P0001", "STALE_VERSION", { current_updated_at: VERSION })) } });
     const input = receiverSetActiveSchema.parse({ id: RECEIVER_ID, active: false, expectedUpdatedAt: VERSION });
     await expect(setReceiverActive({ supabase: fake.client, correlationId: null }, input)).rejects.toMatchObject({
-      message: "Este recebedor foi alterado por outra pessoa. A inativação não foi feita. Atualize a tela e tente de novo.",
+      message: "Esta conta foi alterada por outra pessoa. A inativação não foi feita. Atualize a tela e tente de novo.",
     });
   });
 });

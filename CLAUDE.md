@@ -44,6 +44,8 @@ Use os subagentes em `.claude/agents/` conforme o tipo de tarefa:
 - `seguranca`: revisão independente antes de release de mudanças sensíveis.
 - `qa`: validação funcional independente após implementação.
 - `relator`: relatório final pouco técnico.
+- `arquiteto-sistema`: estudo de código e arquitetura de ponta a ponta, quando o pedido é diagnóstico do sistema.
+- `plano-continuidade`: transcreve esse estudo em diagnóstico e plano de continuidade. Não reestuda o código.
 
 Protocolo completo: `.claude/docs/PROTOCOLO-ORQUESTRACAO.md`.
 

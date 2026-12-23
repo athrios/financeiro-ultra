@@ -471,7 +471,7 @@ describe("setPartnerActiveAction", () => {
       status: "error",
       error: {
         hint: "RECEIVERS_CHANGED",
-        message: "A lista de recebedores deste sócio mudou. Confira a lista atualizada e confirme de novo.",
+        message: "A lista de contas deste sócio mudou. Confira a lista atualizada e confirme de novo.",
       },
       receivers: [{ id: RECEIVER_2, holderName: "Titular Fictício B" }],
     });

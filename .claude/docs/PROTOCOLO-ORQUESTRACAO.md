@@ -13,6 +13,8 @@ Definir como os subagentes do Claude Code trabalham juntos sem sobreposição de
 5. `seguranca` — audita riscos e proteção.
 6. `qa` — valida funcionalidade e regressão.
 7. `relator` — entrega o resumo executivo.
+8. `arquiteto-sistema` — estuda o sistema de ponta a ponta quando o pedido é diagnóstico, não uma feature.
+9. `plano-continuidade` — só transcreve o estudo do arquiteto em diagnóstico e plano de continuidade.
 
 ## Fluxo padrão de uma feature
 
@@ -132,6 +134,20 @@ Quando Segurança ou QA encontrar problema:
 3. desenvolvedor corrige;
 4. agente que encontrou o problema revalida;
 5. somente depois atualizar o status final.
+
+## Fluxo de diagnóstico do sistema
+
+Pedido de leitura do sistema como ele está, fora de uma feature nova:
+
+```text
+Solicitação
+    ↓
+arquiteto-sistema  →  docs/diagnostico/01-estudo-arquitetura.md
+    ↓
+plano-continuidade →  docs/diagnostico/02-diagnostico-e-plano-continuidade.md
+```
+
+O segundo agente não reestuda o código. Nenhum dos dois edita o Brain nem o plano aprovado. O resultado é proposta, não autorização de implementação.
 
 ## Princípio de menor alteração
 

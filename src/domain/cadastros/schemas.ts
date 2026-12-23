@@ -167,7 +167,7 @@ export const partnerSetActiveSchema = z.object({
   id: uuidSchema("Identificador do sócio inválido."),
   active: z.boolean({ error: "Não foi possível identificar a ação pedida. Atualize a página e tente novamente." }),
   expectedUpdatedAt: updatedAtTextSchema,
-  confirmedReceiverIds: z.array(uuidSchema("Identificador de recebedor inválido.")).default([]),
+  confirmedReceiverIds: z.array(uuidSchema("Identificador de conta inválido.")).default([]),
   reason: reasonField,
 });
 
@@ -321,14 +321,14 @@ export const receiverSaveSchema = z
   .superRefine((value, ctx) => {
     requireVersionWhenEditing(value, ctx);
     if (value.id === null && value.partnerId === null) {
-      ctx.addIssue({ code: "custom", path: ["partnerId"], message: "Escolha o sócio do recebedor." });
+      ctx.addIssue({ code: "custom", path: ["partnerId"], message: "Escolha o sócio da conta." });
     }
   });
 
 export type ReceiverSaveInput = z.infer<typeof receiverSaveSchema>;
 
 export const receiverSetActiveSchema = z.object({
-  id: uuidSchema("Identificador do recebedor inválido."),
+  id: uuidSchema("Identificador da conta inválido."),
   active: z.boolean({ error: "Não foi possível identificar a ação pedida. Atualize a página e tente novamente." }),
   expectedUpdatedAt: updatedAtTextSchema,
   reason: reasonField,
@@ -416,6 +416,8 @@ export function buildClientSaveSchema(options: ClientSaveSchemaOptions = {}) {
       document: z.string().nullish(),
       /** Mensalidade como digitada ("1.234,56"). */
       monthlyValue: z.string({ error: "Informe o valor da mensalidade." }),
+      /** Dia de vencimento, de 1 a 31, ou vazio. Não é calendário e não fala de mês curto. */
+      dueDay: z.string().nullish(),
       notes: optionalText(MAX_NOTES_LENGTH, "As observações podem ter no máximo 2000 caracteres."),
       partnerIds: z
         .array(uuidSchema("Identificador de sócio inválido."), { error: "Lista de sócios inválida." })
@@ -447,6 +449,15 @@ export function buildClientSaveSchema(options: ClientSaveSchemaOptions = {}) {
 
       const money = parseMoneyInput(value.monthlyValue);
       if (!money.ok) ctx.addIssue({ code: "custom", path: ["monthlyValue"], message: money.message });
+
+      const dueDay = (value.dueDay ?? "").trim();
+      if (dueDay !== "" && !/^(?:[1-9]|[12]\d|3[01])$/.test(dueDay)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["dueDay"],
+          message: "Informe um dia de 1 a 31, ou deixe em branco.",
+        });
+      }
     })
     .transform((value) => {
       // Só roda se o superRefine não achou problema: documento e mensalidade são válidos.
@@ -461,6 +472,7 @@ export function buildClientSaveSchema(options: ClientSaveSchemaOptions = {}) {
         document: document.canonical,
         documentType: document.type,
         monthlyValue: money.decimal,
+        dueDay: (value.dueDay ?? "").trim() === "" ? null : Number((value.dueDay ?? "").trim()),
         notes: value.notes,
         partnerIds: value.partnerIds,
         aliases: value.aliases,

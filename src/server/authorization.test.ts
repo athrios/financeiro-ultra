@@ -39,7 +39,10 @@ describe("papéis e rótulos", () => {
     expect(hasRole(profileOf("VIEWER"), ["ADMINISTRATOR", "OPERATOR"])).toBe(false);
     expect(isAdministrator(profileOf("ADMINISTRATOR"))).toBe(true);
     expect(isAdministrator(profileOf("OPERATOR"))).toBe(false);
-    expect(isPartnerWithoutScope(profileOf("PARTNER", "p-1"))).toBe(true);
+    // Sócio sem partner_id: sem escopo
+    expect(isPartnerWithoutScope(profileOf("PARTNER", null))).toBe(true);
+    // Sócio com partner_id (cadastro ativo ou inativo): tem escopo — mudança 4 (23/12/2026)
+    expect(isPartnerWithoutScope(profileOf("PARTNER", "p-1"))).toBe(false);
     expect(isPartnerWithoutScope(profileOf("ADMINISTRATOR", "p-1"))).toBe(false);
   });
 });
@@ -66,10 +69,15 @@ describe("matriz de visibilidade do menu (03-ui-ux.md, 2.3)", () => {
     ]);
   });
 
-  it("Operador vê os módulos operacionais e nenhuma configuração", () => {
+  it("Operador vê os módulos operacionais, Sócios e Apelidos", () => {
     const hrefs = hrefsFor("OPERATOR");
     expect(hrefs).toContain("/importar-comprovantes");
-    expect(hrefs.some((href) => href.startsWith("/configuracoes"))).toBe(false);
+    expect(hrefs).toContain("/competencias");
+    expect(hrefs).toContain("/recebimentos");
+    expect(hrefs).toContain("/configuracoes/socios");
+    expect(hrefs).toContain("/configuracoes/aliases");
+    expect(hrefs).not.toContain("/configuracoes/usuarios");
+    expect(hrefs).not.toContain("/configuracoes/parametros");
   });
 
   it("Visualizador não vê Importar comprovantes nem Configurações", () => {
@@ -80,9 +88,20 @@ describe("matriz de visibilidade do menu (03-ui-ux.md, 2.3)", () => {
     expect(hrefs).toContain("/pendencias");
   });
 
-  it("Sócio não vê nenhum módulo (P-02b: negar por padrão)", () => {
-    expect(navSectionsForRole("PARTNER")).toEqual([]);
+  it("Sócio vê o mesmo menu do Visualizador (mudança 4, 23/12/2026)", () => {
+    const partnerHrefs = navSectionsForRole("PARTNER").flatMap((s) => s.items.map((i) => i.href));
+    const viewerHrefs = navSectionsForRole("VIEWER").flatMap((s) => s.items.map((i) => i.href));
+    expect(partnerHrefs).toEqual(viewerHrefs);
     expect(navSectionsForRole(null)).toEqual([]);
+  });
+
+  it("Sócio não vê Sócios, Apelidos, Usuários, Parâmetros, Importar comprovantes", () => {
+    const hrefs = navSectionsForRole("PARTNER").flatMap((s) => s.items.map((i) => i.href));
+    expect(hrefs).not.toContain("/configuracoes/socios");
+    expect(hrefs).not.toContain("/configuracoes/aliases");
+    expect(hrefs).not.toContain("/configuracoes/usuarios");
+    expect(hrefs).not.toContain("/configuracoes/parametros");
+    expect(hrefs).not.toContain("/importar-comprovantes");
   });
 
   it("não existe item 'Regras de divisão' nem vocabulário vetado no menu (RAT-D015, RAT-D017)", () => {
@@ -93,7 +112,14 @@ describe("matriz de visibilidade do menu (03-ui-ux.md, 2.3)", () => {
 
   it("só o Dashboard, Clientes (E6a), Sócios (E5a) e Apelidos (E7) estão liberados; o resto é placeholder; rotas únicas", () => {
     const available = NAV_ITEMS.filter((item) => item.available).map((item) => item.href);
-    expect(available).toEqual(["/", "/clientes", "/configuracoes/socios", "/configuracoes/aliases"]);
+    expect(available).toEqual([
+      "/",
+      "/competencias",
+      "/recebimentos",
+      "/clientes",
+      "/configuracoes/socios",
+      "/configuracoes/aliases",
+    ]);
     expect(new Set(NAV_ITEMS.map((item) => item.href)).size).toBe(NAV_ITEMS.length);
   });
 
@@ -113,12 +139,24 @@ describe("matriz de visibilidade do menu (03-ui-ux.md, 2.3)", () => {
 });
 
 describe("canAccessNavItem", () => {
-  it("segue a matriz e nega ao Sócio qualquer módulo", () => {
+  it("segue a matriz de papéis para Admin, Op e Visualizador", () => {
     const socios = findNavItemByHref("/configuracoes/socios")!;
     expect(canAccessNavItem(profileOf("ADMINISTRATOR"), socios)).toBe(true);
-    expect(canAccessNavItem(profileOf("OPERATOR"), socios)).toBe(false);
+    expect(canAccessNavItem(profileOf("OPERATOR"), socios)).toBe(true);
+    expect(canAccessNavItem(profileOf("VIEWER"), socios)).toBe(false);
+  });
+
+  it("Sócio COM partner_id: acessa os mesmos itens que o Visualizador (mudança 4, 23/12/2026)", () => {
+    const profilePartnerWithId = profileOf("PARTNER", "p-1");
     for (const item of NAV_ITEMS) {
-      expect(canAccessNavItem(profileOf("PARTNER", "p-1"), item)).toBe(false);
+      expect(canAccessNavItem(profilePartnerWithId, item)).toBe(canAccessNavItem(profileOf("VIEWER"), item));
+    }
+  });
+
+  it("Sócio SEM partner_id: não acessa nenhum módulo (sem escopo)", () => {
+    const profilePartnerNoId = profileOf("PARTNER", null);
+    for (const item of NAV_ITEMS) {
+      expect(canAccessNavItem(profilePartnerNoId, item)).toBe(false);
     }
   });
 });
@@ -136,10 +174,23 @@ describe("decideAccess (regra única de acesso, J1)", () => {
     }
   });
 
-  it("Sócio ativo cai em partner-no-scope em qualquer rota, sem redirecionamento em laço", () => {
+  it("Sócio SEM partner_id: cai em partner-no-scope em qualquer rota (mudança 4, 23/12/2026)", () => {
+    const sessionPartnerNoId: SessionState = { status: "active", profile: profileOf("PARTNER", null) };
     for (const href of ["/", "/recebimentos", "/configuracoes/socios", "/nao-existe"]) {
-      expect(decideAccess(active("PARTNER"), href)).toEqual({ kind: "partner-no-scope" });
+      expect(decideAccess(sessionPartnerNoId, href)).toEqual({ kind: "partner-no-scope" });
     }
+  });
+
+  it("Sócio COM partner_id: acessa as rotas que o Visualizador acessa (mudança 4)", () => {
+    const sessionPartnerWithId: SessionState = { status: "active", profile: profileOf("PARTNER", "p-1") };
+    expect(decideAccess(sessionPartnerWithId, "/")).toEqual({ kind: "allowed" });
+    expect(decideAccess(sessionPartnerWithId, "/competencias")).toEqual({ kind: "allowed" });
+    expect(decideAccess(sessionPartnerWithId, "/recebimentos")).toEqual({ kind: "allowed" });
+    expect(decideAccess(sessionPartnerWithId, "/clientes")).toEqual({ kind: "allowed" });
+    // Rota sem item de navegação: permitida a qualquer perfil ativo
+    expect(decideAccess(sessionPartnerWithId, "/nao-existe")).toEqual({ kind: "allowed" });
+    // Rota de escrita só para Operador/Admin: forbidden
+    expect(decideAccess(sessionPartnerWithId, "/importar-comprovantes")).toEqual({ kind: "forbidden", role: "PARTNER" });
   });
 
   it("perfil ativo acessa o Dashboard", () => {

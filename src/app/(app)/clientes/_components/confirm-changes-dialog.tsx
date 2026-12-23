@@ -90,6 +90,11 @@ export function ConfirmChangesDialog({
             </div>
           )}
 
+          {changes.dueDay && (
+            <p>
+              <span className="font-medium">Dia de vencimento:</span> {changes.dueDay.before} → {changes.dueDay.after}
+            </p>
+          )}
           {changes.document && (
             <div className="grid gap-1 text-sm">
               <p className="break-words">

@@ -40,6 +40,7 @@ import {
 import {
   CLIENT_FORM_FIELDS,
   CLIENT_NOTES_MAX,
+  DUE_DAY_HELP,
   NO_ACTIVE_PARTNERS_REASON,
   computeConfirmationChanges,
   describeErrorSummary,
@@ -77,6 +78,8 @@ export interface ClientFormInitial {
   documentCanonical: string | null;
   /** Mensalidade como o campo mostra ("1.500,00"). */
   monthlyValue: string;
+  /** Dia gravado, como o campo mostra ("" ou "31"). */
+  dueDay: string;
   notes: string;
   active: boolean;
   /** Token de concorrência: devolvido tal como veio (texto, com microssegundos). */
@@ -115,6 +118,7 @@ function snapshotOf(initial: ClientFormInitial | undefined): Snapshot {
       choice: initial?.documentChoice ?? "NONE",
       document: initial?.document ?? "",
       monthlyValue: initial?.monthlyValue ?? "",
+      dueDay: initial?.dueDay ?? "",
       notes: initial?.notes ?? "",
       partnerIds: initial?.partnerIds ?? [],
       aliases: activeClientAliases(aliases).map(describeClientAliasItem),
@@ -133,10 +137,17 @@ function fieldIdsOf(baseId: string): Record<ClientFormField, string> {
     // O tipo (CPF, CNPJ, sem documento) é do mesmo grupo do número: o foco vai ao mesmo lugar.
     documentType: `${baseId}-documento`,
     monthlyValue: `${baseId}-mensalidade`,
+    dueDay: `${baseId}-vencimento`,
     notes: `${baseId}-observacoes`,
     partnerIds: `${baseId}-socios`,
     aliases: `${baseId}-apelidos`,
   };
+}
+
+function parseStoredDueDay(value: string | undefined): number | null {
+  const text = (value ?? "").trim();
+  if (!/^(?:[1-9]|[12]\d|3[01])$/.test(text)) return null;
+  return Number(text);
 }
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
@@ -178,6 +189,7 @@ export function ClientForm({ initial, partners, cancelHref }: ClientFormProps) {
   const [choice, setChoice] = useState<DocumentChoice>(base.values.choice);
   const [documentText, setDocumentText] = useState(base.values.document);
   const [monthlyValue, setMonthlyValue] = useState(base.values.monthlyValue);
+  const [dueDay, setDueDay] = useState(base.values.dueDay ?? "");
   const [notes, setNotes] = useState(base.values.notes);
   const [partnerIds, setPartnerIds] = useState<string[]>([...base.values.partnerIds]);
   const [aliasItems, setAliasItems] = useState<ClientAliasItem[]>(() => clientAliasItemsFromSaved(initial?.aliases ?? []));
@@ -191,6 +203,7 @@ export function ClientForm({ initial, partners, cancelHref }: ClientFormProps) {
     choice,
     document: documentText,
     monthlyValue,
+    dueDay,
     notes,
     partnerIds,
     aliases: activeClientAliases(aliasItems).map(describeClientAliasItem),
@@ -217,6 +230,7 @@ export function ClientForm({ initial, partners, cancelHref }: ClientFormProps) {
     setChoice(fresh.values.choice);
     setDocumentText(fresh.values.document);
     setMonthlyValue(fresh.values.monthlyValue);
+    setDueDay(fresh.values.dueDay ?? "");
     setNotes(fresh.values.notes);
     setPartnerIds([...fresh.values.partnerIds]);
     setAliasItems(clientAliasItemsFromSaved(initial.aliases));
@@ -274,11 +288,12 @@ export function ClientForm({ initial, partners, cancelHref }: ClientFormProps) {
     choice,
     document: documentText,
     monthlyValue,
+    dueDay,
     partnerCount: partnerIds.length,
     clientActive,
   });
   const errorFor = (field: ClientFormField): string | null =>
-    (submitted && blurred.has(field) && (field === "legalName" || field === "document" || field === "monthlyValue")
+    (submitted && blurred.has(field) && (field === "legalName" || field === "document" || field === "monthlyValue" || field === "dueDay")
       ? local[field]
       : undefined) ??
     serverErrors[field] ??
@@ -292,6 +307,7 @@ export function ClientForm({ initial, partners, cancelHref }: ClientFormProps) {
     choice !== base.values.choice ||
     documentText !== base.values.document ||
     monthlyValue !== base.values.monthlyValue ||
+    dueDay !== (base.values.dueDay ?? "") ||
     notes !== base.values.notes ||
     !sameIds(partnerIds, base.values.partnerIds) ||
     clientAliasesSignature(aliasItems) !== base.aliasSignature;
@@ -308,8 +324,8 @@ export function ClientForm({ initial, partners, cancelHref }: ClientFormProps) {
   const staleInDialog = dialogOpen && isStale;
 
   const changes = computeConfirmationChanges(
-    { partnerIds: base.values.partnerIds, document: base.documentCanonical },
-    { partnerIds, choice, documentText },
+    { partnerIds: base.values.partnerIds, document: base.documentCanonical, dueDay: parseStoredDueDay(base.values.dueDay) },
+    { partnerIds, choice, documentText, dueDay },
     nameOf,
   );
   // A confirmação vale para estas mudanças, sobre esta versão do cadastro (carregar a versão atual a invalida).
@@ -571,6 +587,30 @@ export function ClientForm({ initial, partners, cancelHref }: ClientFormProps) {
             disabled={pending}
           />
         </fieldset>
+
+        <div className="grid gap-2">
+          <Label htmlFor={ids.dueDay}>Dia de vencimento</Label>
+          <Input
+            id={ids.dueDay}
+            name="dueDay"
+            inputMode="numeric"
+            autoComplete="off"
+            value={dueDay}
+            disabled={pending}
+            aria-invalid={errorFor("dueDay") ? true : undefined}
+            aria-describedby={[`${ids.dueDay}-ajuda`, errorFor("dueDay") ? `${ids.dueDay}-erro` : null].filter(Boolean).join(" ")}
+            onChange={(event) => {
+              setDueDay(event.target.value);
+              touch("dueDay");
+            }}
+            onBlur={() => markBlurred("dueDay")}
+            className="h-11 max-w-32 md:h-9"
+          />
+          <p id={`${ids.dueDay}-ajuda`} className="text-xs text-muted-foreground">
+            {DUE_DAY_HELP}
+          </p>
+          {errorFor("dueDay") && <FieldError id={`${ids.dueDay}-erro`}>{errorFor("dueDay")}</FieldError>}
+        </div>
 
         <PartnerPicker
           id={ids.partnerIds}

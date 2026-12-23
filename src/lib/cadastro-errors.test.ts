@@ -58,9 +58,9 @@ describe("hints sem detail", () => {
     ["P0002", "NOT_FOUND", "NOT_FOUND", "Este cadastro não está mais disponível."],
     ["22023", "VERSION_REQUIRED", "VALIDATION", "Não foi possível identificar a versão do cadastro. Atualize a página e tente novamente."],
     ["22023", "NOTES_TOO_LONG", "VALIDATION", "As observações podem ter no máximo 2000 caracteres."],
-    ["P0001", "RECEIVER_PARTNER_IMMUTABLE", "RULE_VIOLATION", "O sócio de um recebedor não pode ser trocado. Inative este recebedor e cadastre outro."],
+    ["P0001", "RECEIVER_PARTNER_IMMUTABLE", "RULE_VIOLATION", "O sócio de uma conta não pode ser trocado. Inative esta conta e cadastre outra."],
     ["P0001", "IMMUTABLE_FIELD", "RULE_VIOLATION", "Este dado não pode ser alterado depois de cadastrado."],
-    ["P0001", "PARTNER_HAS_ACTIVE_RECEIVERS", "RULE_VIOLATION", "O sócio ainda tem recebedores ativos. Atualize a página, confira a lista e tente de novo."],
+    ["P0001", "PARTNER_HAS_ACTIVE_RECEIVERS", "RULE_VIOLATION", "O sócio ainda tem contas ativas. Atualize a página, confira a lista e tente de novo."],
     ["22023", "ACTIVE_REQUIRED", "VALIDATION", "Não foi possível identificar a ação pedida. Atualize a página e tente novamente."],
   ] as const)("%s %s", (sqlstate, hint, code, message) => {
     const mapped = mapDatabaseError(dbError(sqlstate, hint));
@@ -137,7 +137,7 @@ describe("campos (NAME_*, LIST_REQUIRED, INVALID_*, NOT_FOUND)", () => {
     expect(list.code).toBe("NOT_FOUND");
     const receiver = mapDatabaseError(dbError("P0002", "NOT_FOUND", { field: "partner_id" }));
     expect(receiver.field).toBe("partnerId");
-    expect(receiver.message).toBe("O sócio deste recebedor não foi encontrado.");
+    expect(receiver.message).toBe("O sócio desta conta não foi encontrado.");
   });
 });
 
@@ -178,7 +178,7 @@ describe("STALE_VERSION", () => {
       "Este sócio foi alterado enquanto você editava. Suas alterações não foram salvas.",
     );
     expect(mapDatabaseError(dbError("P0001", "STALE_VERSION", detail), { subject: "receiver" }).message).toBe(
-      "Este recebedor foi alterado enquanto você editava. Suas alterações não foram salvas.",
+      "Esta conta foi alterada enquanto você editava. Suas alterações não foram salvas.",
     );
     expect(mapDatabaseError(dbError("P0001", "STALE_VERSION", detail)).message).toBe(
       "Este cadastro foi alterado por outra pessoa enquanto você editava. Suas alterações não foram salvas.",
@@ -187,7 +187,7 @@ describe("STALE_VERSION", () => {
 
   it("T-18: inativar e reativar não falam em edição nem em alterações perdidas", () => {
     const detail = { current_updated_at: "2026-11-25T14:03:11.123456+00:00" };
-    const nouns = { client: "cliente", partner: "sócio", receiver: "recebedor" } as const;
+    const nouns = { client: "cliente", partner: "sócio" } as const;
     for (const [subject, noun] of Object.entries(nouns) as Array<[keyof typeof nouns, string]>) {
       expect(mapDatabaseError(dbError("P0001", "STALE_VERSION", detail), { subject, operation: "deactivate" }).message).toBe(
         `Este ${noun} foi alterado por outra pessoa. A inativação não foi feita. Atualize a tela e tente de novo.`,
@@ -200,6 +200,15 @@ describe("STALE_VERSION", () => {
         "enquanto você editava",
       );
     }
+    expect(mapDatabaseError(dbError("P0001", "STALE_VERSION", detail), { subject: "receiver", operation: "deactivate" }).message).toBe(
+      "Esta conta foi alterada por outra pessoa. A inativação não foi feita. Atualize a tela e tente de novo.",
+    );
+    expect(mapDatabaseError(dbError("P0001", "STALE_VERSION", detail), { subject: "receiver", operation: "activate" }).message).toBe(
+      "Esta conta foi alterada por outra pessoa. A reativação não foi feita. Atualize a tela e tente de novo.",
+    );
+    expect(mapDatabaseError(dbError("P0001", "STALE_VERSION", detail), { subject: "receiver", operation: "save" }).message).toContain(
+      "enquanto você editava",
+    );
   });
 
   it("detail ausente ou malformado não derruba a mensagem", () => {
@@ -295,7 +304,7 @@ describe("documento, apelido, nome e identificador repetidos (dono com id, nome 
     ).toBe("Este apelido já é o nome do sócio Sócio Exemplo A.");
     expect(
       mapDatabaseError(dbError("23505", "PARTNER_NAME_TAKEN", { field: "aliases", owner: partnerOwner("NAME_VARIANT") })).message,
-    ).toBe("Este apelido já é usado por um recebedor do sócio Sócio Exemplo A.");
+    ).toBe("Este apelido já é usado por uma conta do sócio Sócio Exemplo A.");
     expect(
       mapDatabaseError(dbError("23505", "PARTNER_NAME_TAKEN", { field: "name", owner: partnerOwner("ALIAS") })).message,
     ).toBe("Este nome já é um apelido do sócio Sócio Exemplo A.");
@@ -306,7 +315,7 @@ describe("documento, apelido, nome e identificador repetidos (dono com id, nome 
       dbError("23505", "PARTNER_NAME_TAKEN", { field: "identifiers", owner: partnerOwner("NAME") }),
     );
     expect(mapped.message).toBe(
-      "Este nome já é usado pelo sócio Sócio Exemplo A. Use um nome que identifique só este recebedor.",
+      "Este nome já é usado pelo sócio Sócio Exemplo A. Use um nome que identifique só esta conta.",
     );
     expect(mapped.field).toBe("identifiers");
   });
@@ -322,9 +331,9 @@ describe("documento, apelido, nome e identificador repetidos (dono com id, nome 
     };
 
     it.each([
-      ["PIX_KEY", "semente.a@example.com", "Esta chave Pix já está cadastrada no recebedor Titular Fictício A, do sócio Sócio Exemplo A."],
-      ["BANK_ACCOUNT", "banco exemplo|1|123456", "Esta conta já está cadastrada no recebedor Titular Fictício A, do sócio Sócio Exemplo A."],
-      ["NAME_VARIANT", "s alfa", "Esta forma do nome já está cadastrada no recebedor Titular Fictício A, do sócio Sócio Exemplo A."],
+      ["PIX_KEY", "semente.a@example.com", "Esta chave Pix já está cadastrada na conta Titular Fictício A, do sócio Sócio Exemplo A."],
+      ["BANK_ACCOUNT", "banco exemplo|1|123456", "Esta conta já está cadastrada na conta Titular Fictício A, do sócio Sócio Exemplo A."],
+      ["NAME_VARIANT", "s alfa", "Esta forma do nome já está cadastrada na conta Titular Fictício A, do sócio Sócio Exemplo A."],
     ] as const)("%s", (type, value, message) => {
       const mapped = mapDatabaseError(
         dbError("23505", "IDENTIFIER_TAKEN", { field: "identifiers", identifier_type: type, value, owner }),
@@ -340,7 +349,7 @@ describe("documento, apelido, nome e identificador repetidos (dono com id, nome 
     it("sem o tipo (detail antigo): frase que cobre os três e identifierType nulo", () => {
       const mapped = mapDatabaseError(dbError("23505", "IDENTIFIER_TAKEN", { field: "identifiers", value: "x", owner }));
       expect(mapped.message).toBe(
-        "Esta chave Pix, conta ou forma do nome já está cadastrada no recebedor Titular Fictício A, do sócio Sócio Exemplo A.",
+        "Esta chave Pix, conta ou forma do nome já está cadastrada na conta Titular Fictício A, do sócio Sócio Exemplo A.",
       );
       expect(mapped.details).toMatchObject({ hint: "IDENTIFIER_TAKEN", identifierType: null });
     });
@@ -349,7 +358,7 @@ describe("documento, apelido, nome e identificador repetidos (dono com id, nome 
       const mapped = mapDatabaseError(
         dbError("23505", "IDENTIFIER_TAKEN", { field: "identifiers", identifier_type: "OUTRO", value: "x", owner }),
       );
-      expect(mapped.message).toBe("Este item já está cadastrado em outro recebedor.");
+      expect(mapped.message).toBe("Este item já está cadastrado em outra conta.");
       expect(mapped.details).toBeUndefined();
     });
 
@@ -359,14 +368,14 @@ describe("documento, apelido, nome e identificador repetidos (dono com id, nome 
         { subject: "receiver", operation: "activate" },
       );
       expect(pix.message).toBe(
-        "Não foi possível reativar: a chave Pix semente.a@example.com já está em uso pelo recebedor Titular Fictício A, do sócio Sócio Exemplo A. Retire do cadastro de um dos dois e tente de novo.",
+        "Não foi possível reativar: a chave Pix semente.a@example.com já está em uso pela conta Titular Fictício A, do sócio Sócio Exemplo A. Retire do cadastro de um dos dois e tente de novo.",
       );
       const account = mapDatabaseError(
         dbError("23505", "IDENTIFIER_TAKEN", { field: "identifiers", identifier_type: "BANK_ACCOUNT", value: "banco exemplo|1|123456", owner }),
         { subject: "receiver", operation: "activate" },
       );
       expect(account.message).toBe(
-        "Não foi possível reativar: a conta Banco banco exemplo · Ag. 1 · Conta 123456 já está em uso pelo recebedor Titular Fictício A, do sócio Sócio Exemplo A. Retire do cadastro de um dos dois e tente de novo.",
+        "Não foi possível reativar: a conta Banco banco exemplo · Ag. 1 · Conta 123456 já está em uso pela conta Titular Fictício A, do sócio Sócio Exemplo A. Retire do cadastro de um dos dois e tente de novo.",
       );
     });
   });
@@ -400,7 +409,7 @@ describe("PARTNER_INACTIVE", () => {
 
   it("recebedor: sócio dono inativo (UI 6.5 e 7.2)", () => {
     const mapped = mapDatabaseError(dbError("P0001", "PARTNER_INACTIVE", detail("Sócio Exemplo C")), { subject: "receiver" });
-    expect(mapped.message).toBe("O sócio Sócio Exemplo C está inativo. Reative o sócio antes de cadastrar ou reativar um recebedor.");
+    expect(mapped.message).toBe("O sócio Sócio Exemplo C está inativo. Reative o sócio antes de cadastrar ou reativar uma conta.");
     expect(mapped.field).toBeUndefined();
   });
 
@@ -445,7 +454,7 @@ describe("RECEIVERS_CHANGED", () => {
   it("traz a lista atual para a tela refazer a confirmação (UI 6.1)", () => {
     const receivers = [{ id: "r0000000-0000-4000-8000-000000000001", name: "Titular Fictício A" }];
     const mapped = mapDatabaseError(dbError("P0001", "RECEIVERS_CHANGED", { receivers }));
-    expect(mapped.message).toBe("A lista de recebedores deste sócio mudou. Confira a lista atualizada e confirme de novo.");
+    expect(mapped.message).toBe("A lista de contas deste sócio mudou. Confira a lista atualizada e confirme de novo.");
     expect(mapped.details).toEqual({ hint: "RECEIVERS_CHANGED", receivers });
   });
 

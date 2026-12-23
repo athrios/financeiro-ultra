@@ -187,7 +187,7 @@ export function ReceiverForm({ partner, initial, cancelHref }: ReceiverFormProps
   }
 
   const isEdit = initial !== undefined;
-  const submitLabel = isEdit ? "Salvar alterações" : "Salvar recebedor";
+  const submitLabel = isEdit ? "Salvar alterações" : "Salvar conta";
   const makeKey = () => `novo-${++keyCounter.current}`;
 
   return (
@@ -401,7 +401,7 @@ function ownerLinkOf(details: Extract<ReceiverFormState, { status: "error" }>["e
   if (details.hint === "IDENTIFIER_TAKEN" && details.owner.kind === "receiver" && details.owner.partnerId) {
     return (
       <Link href={receiverHref(details.owner.partnerId, details.owner.id)} className={className}>
-        Abrir recebedor
+        Abrir conta
       </Link>
     );
   }

@@ -29,10 +29,10 @@ describe("permissão de comprovantes", () => {
     expect(allowed).toEqual(["ADMINISTRATOR", "OPERATOR"]);
   });
 
-  it("ler: Administrador, Operador e Visualizador; Sócio fora até a P-02b", () => {
+  it("ler: Administrador, Operador, Visualizador e Sócio", () => {
     const allowed = USER_ROLES.filter(canReadProof);
-    expect(allowed).toEqual(["ADMINISTRATOR", "OPERATOR", "VIEWER"]);
-    expect(canReadProof("PARTNER")).toBe(false);
+    expect(allowed).toEqual(["ADMINISTRATOR", "OPERATOR", "VIEWER", "PARTNER"]);
+    expect(canReadProof("PARTNER")).toBe(true);
   });
 
   it("requireProofRole devolve o usuário quando o papel é permitido", () => {
@@ -51,9 +51,9 @@ describe("permissão de comprovantes", () => {
     }
   });
 
-  it("Sócio é recusado para enviar e para ler; Visualizador só lê", () => {
+  it("Sócio lê e não envia; Visualizador só lê", () => {
     expect(codeOf(() => requireProofRole(active("PARTNER"), canUploadProof))).toBe("FORBIDDEN");
-    expect(codeOf(() => requireProofRole(active("PARTNER"), canReadProof))).toBe("FORBIDDEN");
+    expect(codeOf(() => requireProofRole(active("PARTNER"), canReadProof))).toBe("OK");
     expect(codeOf(() => requireProofRole(active("VIEWER"), canUploadProof))).toBe("FORBIDDEN");
     expect(codeOf(() => requireProofRole(active("VIEWER"), canReadProof))).toBe("OK");
   });

@@ -38,3 +38,15 @@ export async function guardAdminPage(href: string): Promise<PageGuard> {
   if (guard.allowed && guard.role !== "ADMINISTRATOR") return { allowed: false, node: <ForbiddenState role={guard.role} /> };
   return guard;
 }
+
+/**
+ * Como `guardPage`, mas só Administrador e Operador passam. O Visualizador que abre o formulário
+ * de recebimento pela URL vê "Sem permissão". Não é a barreira de segurança.
+ */
+export async function guardOperatePage(href: string): Promise<PageGuard> {
+  const guard = await guardPage(href);
+  if (guard.allowed && guard.role !== "ADMINISTRATOR" && guard.role !== "OPERATOR") {
+    return { allowed: false, node: <ForbiddenState role={guard.role} /> };
+  }
+  return guard;
+}

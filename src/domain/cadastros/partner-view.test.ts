@@ -48,12 +48,12 @@ describe("filtros da URL", () => {
 
 describe("aviso de sucesso depois do redirecionamento", () => {
   it("os textos exatos da UI", () => {
-    expect(parsePartnerFlash("criado")?.message).toBe("Sócio cadastrado. Agora você pode cadastrar os recebedores dele.");
+    expect(parsePartnerFlash("criado")?.message).toBe("Sócio cadastrado. Agora você pode cadastrar as contas dele.");
     expect(parsePartnerFlash("salvo")?.message).toBe("Alterações salvas.");
     expect(parsePartnerFlash("reativado")?.message).toBe("Sócio reativado.");
     expect(parsePartnerFlash("inativado")?.message).toBe("Sócio inativado.");
-    expect(parsePartnerFlash("inativado", "1")?.message).toBe("Sócio inativado. 1 recebedor inativado junto.");
-    expect(parsePartnerFlash("inativado", "3")?.message).toBe("Sócio inativado. 3 recebedores inativados junto.");
+    expect(parsePartnerFlash("inativado", "1")?.message).toBe("Sócio inativado. 1 conta inativada junto.");
+    expect(parsePartnerFlash("inativado", "3")?.message).toBe("Sócio inativado. 3 contas inativadas junto.");
     expect(parsePartnerFlash("ja-inativo")).toEqual({
       tone: "info",
       message: "Este sócio já está inativo. A tela foi atualizada.",
@@ -96,10 +96,10 @@ describe("variante do diálogo de inativar e reativar", () => {
   });
 
   it("textos exatos da cascata e rótulos dos botões", () => {
-    expect(cascadeDescription(1)).toBe("O recebedor ativo deste sócio será inativado junto:");
-    expect(cascadeDescription(4)).toBe("Os 4 recebedores ativos deste sócio serão inativados junto:");
-    expect(partnerActionLabel("cascade", 1)).toBe("Inativar sócio e 1 recebedor");
-    expect(partnerActionLabel("cascade", 3)).toBe("Inativar sócio e 3 recebedores");
+    expect(cascadeDescription(1)).toBe("A conta ativa deste sócio será inativada junto:");
+    expect(cascadeDescription(4)).toBe("As 4 contas ativas deste sócio serão inativadas junto:");
+    expect(partnerActionLabel("cascade", 1)).toBe("Inativar sócio e 1 conta");
+    expect(partnerActionLabel("cascade", 3)).toBe("Inativar sócio e 3 contas");
     expect(partnerActionLabel("plain", 0)).toBe("Inativar sócio");
     expect(partnerActionLabel("reactivate", 0)).toBe("Reativar sócio");
   });

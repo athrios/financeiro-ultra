@@ -44,8 +44,11 @@ async function AppGate({ children }: { children: ReactNode }) {
 
   const { profile } = session;
 
-  // Papel Sócio: negar por padrão até a decisão P-02b. Sem menu, sem nome do sócio vinculado.
-  if (profile.role === "PARTNER") {
+  // Papel Sócio sem partner_id: sem escopo, sem menu, sem dados de negócio.
+  // Sócio com partner_id (cadastro ativo ou inativo): entra no shell completo com o menu do
+  // Visualizador (mudança 4, 23/12/2026, resposta do responsável item 5 e 14).
+  // O rótulo do papel continua "Sócio", sem o nome do sócio vinculado (03-ui-ux.md 2.7.3).
+  if (profile.role === "PARTNER" && !profile.partnerId) {
     return (
       <MinimalShell displayName={profile.fullName ?? profile.email} roleText={userRoleLabel("PARTNER")}>
         <PartnerNoScopeState />
@@ -54,8 +57,8 @@ async function AppGate({ children }: { children: ReactNode }) {
   }
 
   // Administrador que também é sócio: "Administrador · Sócio Alfa". Falha ao ler o nome só
-  // deixa o rótulo sem ele.
-  const partnerName = profile.partnerId ? await getPartnerName(profile.partnerId) : null;
+  // deixa o rótulo sem ele. Para o Sócio: rótulo é só "Sócio" (sem o nome do sócio vinculado).
+  const partnerName = profile.role !== "PARTNER" && profile.partnerId ? await getPartnerName(profile.partnerId) : null;
 
   return (
     <AppShell

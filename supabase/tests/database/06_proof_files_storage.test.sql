@@ -181,11 +181,13 @@ select throws_ok(
          '2026/10/00000000-0000-4000-8000-000000000000.pdf', 'f1000000-0000-4000-8000-000000000003'),
   '42501', null, 'VIEWER não envia objeto');
 
+-- Mudança 4 (23/12/2026): PARTNER lê proof_files e objetos (igual ao VIEWER, via can_read_business()).
+-- PARTNER continua sem registrar nem enviar comprovante.
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"f1000000-0000-4000-8000-000000000004","role":"authenticated"}', true);
-select is((select count(*) from storage.objects where bucket_id = 'proofs'), 0::bigint, 'PARTNER não lê objetos (CA-06)');
-select is((select count(*) from public.proof_files), 0::bigint, 'PARTNER não lê proof_files (CA-06)');
+select is((select count(*) from storage.objects where bucket_id = 'proofs' and owner_id::text like 'f1000000-%'), 1::bigint, 'PARTNER lê objetos do bucket (igual ao VIEWER, mudança 4)');
+select is((select count(*) from public.proof_files where sha256 = repeat('1', 64)), 1::bigint, 'PARTNER lê proof_files (igual ao VIEWER, mudança 4)');
 
 reset role;
 set local role authenticated;

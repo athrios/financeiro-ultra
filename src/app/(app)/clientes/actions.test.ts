@@ -233,6 +233,7 @@ describe("saveClientAction: criar", () => {
             { type: "DOCUMENT", value: "000.000.005-15" },
           ],
           p_expected_updated_at: null,
+          p_due_day: null,
           p_acknowledged_duplicate_ids: [],
           p_reason: undefined,
           p_correlation_id: CORRELATION,

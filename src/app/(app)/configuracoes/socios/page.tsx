@@ -66,11 +66,13 @@ async function PartnersContent({ searchParams }: { searchParams: SearchParams })
     <>
       <PageHeader
         title="Sócios"
-        description="Cadastro de sócios, seus recebedores e apelidos."
+        description="Cadastro de sócios, suas contas e apelidos."
         actions={
-          <Link href="/configuracoes/socios/novo" className={cn(buttonVariants(), "h-11 md:h-9")}>
-            Novo sócio
-          </Link>
+          guard.role === "ADMINISTRATOR" ? (
+            <Link href="/configuracoes/socios/novo" className={cn(buttonVariants(), "h-11 md:h-9")}>
+              Novo sócio
+            </Link>
+          ) : undefined
         }
       />
 
@@ -118,7 +120,7 @@ async function PartnersContent({ searchParams }: { searchParams: SearchParams })
       </div>
 
       {partners.length === 0 ? (
-        <PartnersEmpty kind={partnersEmptyKind({ status, query, hasInactive })} />
+        <PartnersEmpty kind={partnersEmptyKind({ status, query, hasInactive })} canWrite={guard.role === "ADMINISTRATOR"} />
       ) : (
         <>
           <p role="status" className="mb-2 text-sm text-muted-foreground">
@@ -132,7 +134,7 @@ async function PartnersContent({ searchParams }: { searchParams: SearchParams })
   );
 }
 
-function PartnersEmpty({ kind }: { kind: PartnersEmptyKind }) {
+function PartnersEmpty({ kind, canWrite }: { kind: PartnersEmptyKind; canWrite: boolean }) {
   if (kind === "NO_MATCH") {
     return (
       <EmptyState
@@ -172,9 +174,11 @@ function PartnersEmpty({ kind }: { kind: PartnersEmptyKind }) {
             >
               Ver inativos
             </Link>
-            <Link href="/configuracoes/socios/novo" className={cn(buttonVariants(), "h-11 md:h-9")}>
-              Novo sócio
-            </Link>
+            {canWrite && (
+              <Link href="/configuracoes/socios/novo" className={cn(buttonVariants(), "h-11 md:h-9")}>
+                Novo sócio
+              </Link>
+            )}
           </>
         }
       />
@@ -185,9 +189,11 @@ function PartnersEmpty({ kind }: { kind: PartnersEmptyKind }) {
       icon={Handshake}
       title="Nenhum sócio cadastrado"
       action={
-        <Link href="/configuracoes/socios/novo" className={cn(buttonVariants(), "h-11 md:h-9")}>
-          Novo sócio
-        </Link>
+        canWrite ? (
+          <Link href="/configuracoes/socios/novo" className={cn(buttonVariants(), "h-11 md:h-9")}>
+            Novo sócio
+          </Link>
+        ) : undefined
       }
     >
       <p>Cadastre os sócios antes dos clientes: cada cliente precisa de pelo menos um sócio.</p>
@@ -216,7 +222,7 @@ function PartnersTable({ partners }: { partners: readonly PartnerListItem[] }) {
               Sócio
             </TableHead>
             <TableHead scope="col">Clientes</TableHead>
-            <TableHead scope="col">Recebedores</TableHead>
+            <TableHead scope="col">Contas</TableHead>
             <TableHead scope="col">Situação</TableHead>
           </TableRow>
         </TableHeader>
@@ -272,7 +278,7 @@ function PartnersCards({ partners }: { partners: readonly PartnerListItem[] }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Recebedores</dt>
+                <dt className="text-xs text-muted-foreground">Contas</dt>
                 <dd>
                   <Counts active={partner.activeReceiverCount} inactive={partner.inactiveReceiverCount} />
                 </dd>

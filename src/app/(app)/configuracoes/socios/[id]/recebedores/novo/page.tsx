@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/form/breadcrumbs";
-import { guardPage } from "@/components/shell/page-guard";
+import { guardAdminPage } from "@/components/shell/page-guard";
 import { PageHeader } from "@/components/shell/page-header";
 import { ContentSkeleton } from "@/components/shell/skeletons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -17,7 +17,7 @@ import { getPartnerDetail } from "@/server/partners/partners";
 import { ReceiverForm } from "../_components/receiver-form";
 
 export const metadata: Metadata = {
-  title: "Novo recebedor",
+  title: "Nova conta",
 };
 
 type Params = Promise<{ id: string }>;
@@ -37,7 +37,7 @@ export default function NewReceiverPage({ params }: { params: Params }) {
 }
 
 async function NewReceiverContent({ params }: { params: Params }) {
-  const guard = await guardPage(HREF);
+  const guard = await guardAdminPage(HREF);
   if (!guard.allowed) return guard.node;
 
   const { id } = await params;
@@ -50,10 +50,10 @@ async function NewReceiverContent({ params }: { params: Params }) {
         items={[
           { label: "Sócios", href: HREF },
           { label: partner.name, href: partnerDetailHref(id) },
-          { label: "Novo recebedor" },
+          { label: "Nova conta" },
         ]}
       />
-      <PageHeader title="Novo recebedor" description={partner.name} />
+      <PageHeader title="Nova conta" description={partner.name} />
       {partner.active ? (
         <ReceiverForm
           partner={{ id: partner.id, name: partner.name, active: partner.active }}

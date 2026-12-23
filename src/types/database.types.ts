@@ -57,6 +57,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"client_monthly_values": {
+                  Row: {
+                    "client_id": string,"created_at": string,"id": string,"monthly_value": number,"valid_from": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id": string,"created_at"?: string,"id"?: string,"monthly_value": number,"valid_from": string
+                  }
+                  Update: {
+                    "client_id"?: string,"created_at"?: string,"id"?: string,"monthly_value"?: number,"valid_from"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "client_monthly_values_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"client_partners": {
                   Row: {
                     "active": boolean,"client_id": string,"created_at": string,"id": string,"partner_id": string,"updated_at": string
@@ -85,14 +105,28 @@ isOneToOne: false
                   ]
                 },"clients": {
                   Row: {
-                    "active": boolean,"created_at": string,"default_monthly_value": number,"document": string | null,"document_type": string | null,"id": string,"legal_name": string,"normalized_name": string,"normalized_trade_name": string | null,"notes": string | null,"trade_name": string | null,"updated_at": string
+                    "active": boolean,"created_at": string,"default_monthly_value": number,"document": string | null,"document_type": string | null,"due_day": number | null,"id": string,"legal_name": string,"normalized_name": string,"normalized_trade_name": string | null,"notes": string | null,"trade_name": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"default_monthly_value": number,"document"?: string | null,"document_type"?: never,"id"?: string,"legal_name": string,"normalized_name"?: never,"normalized_trade_name"?: never,"notes"?: string | null,"trade_name"?: string | null,"updated_at"?: string
+                    "active"?: boolean,"created_at"?: string,"default_monthly_value": number,"document"?: string | null,"document_type"?: never,"due_day"?: number | null,"id"?: string,"legal_name": string,"normalized_name"?: never,"normalized_trade_name"?: never,"notes"?: string | null,"trade_name"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"default_monthly_value"?: number,"document"?: string | null,"document_type"?: never,"id"?: string,"legal_name"?: string,"normalized_name"?: never,"normalized_trade_name"?: never,"notes"?: string | null,"trade_name"?: string | null,"updated_at"?: string
+                    "active"?: boolean,"created_at"?: string,"default_monthly_value"?: number,"document"?: string | null,"document_type"?: never,"due_day"?: number | null,"id"?: string,"legal_name"?: string,"normalized_name"?: never,"normalized_trade_name"?: never,"notes"?: string | null,"trade_name"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"competencies": {
+                  Row: {
+                    "created_at": string,"division_recorded_at": string | null,"id": string,"period_month": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"division_recorded_at"?: string | null,"id"?: string,"period_month": string
+                  }
+                  Update: {
+                    "created_at"?: string,"division_recorded_at"?: string | null,"id"?: string,"period_month"?: string
                   }
                   Relationships: [
                     
@@ -177,6 +211,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"receipt_allocations": {
+                  Row: {
+                    "amount": number,"created_at": string,"id": string,"partner_id": string,"receipt_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"id"?: string,"partner_id": string,"receipt_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"id"?: string,"partner_id"?: string,"receipt_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "receipt_allocations_partner_id_fkey"
+      columns: ["partner_id"]
+isOneToOne: false
+      referencedRelation: "partners"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receipt_allocations_receipt_id_fkey"
+      columns: ["receipt_id"]
+isOneToOne: false
+      referencedRelation: "receipts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"receipts": {
+                  Row: {
+                    "amount": number,"client_id": string,"competency_id": string,"created_at": string,"id": string,"paid_on": string,"receiver_id": string,"state": Database["public"]['Enums']["receipt_state"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"client_id": string,"competency_id": string,"created_at"?: string,"id"?: string,"paid_on": string,"receiver_id": string,"state"?: Database["public"]['Enums']["receipt_state"],"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"client_id"?: string,"competency_id"?: string,"created_at"?: string,"id"?: string,"paid_on"?: string,"receiver_id"?: string,"state"?: Database["public"]['Enums']["receipt_state"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "receipts_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receipts_competency_id_fkey"
+      columns: ["competency_id"]
+isOneToOne: false
+      referencedRelation: "competencies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receipts_receiver_id_fkey"
+      columns: ["receiver_id"]
+isOneToOne: false
+      referencedRelation: "receivers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"receiver_identifiers": {
                   Row: {
                     "account_number": string | null,"active": boolean,"bank_name": string | null,"branch": string | null,"created_at": string,"id": string,"identifier_type": Database["public"]['Enums']["receiver_identifier_type"],"normalized_value": string,"receiver_id": string,"updated_at": string,"value": string | null
@@ -217,6 +309,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"reversal_obligations": {
+                  Row: {
+                    "amount": number,"created_at": string,"creditor_receiver_id": string,"debtor_partner_id": string,"id": string,"receipt_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"creditor_receiver_id": string,"debtor_partner_id": string,"id"?: string,"receipt_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"creditor_receiver_id"?: string,"debtor_partner_id"?: string,"id"?: string,"receipt_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reversal_obligations_creditor_receiver_id_fkey"
+      columns: ["creditor_receiver_id"]
+isOneToOne: false
+      referencedRelation: "receivers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reversal_obligations_debtor_partner_id_fkey"
+      columns: ["debtor_partner_id"]
+isOneToOne: false
+      referencedRelation: "partners"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reversal_obligations_receipt_id_fkey"
+      columns: ["receipt_id"]
+isOneToOne: false
+      referencedRelation: "receipts"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -251,18 +375,66 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"confirm_receipt":
+{ Args: { "p_amount": string,"p_client_id": string,"p_competency_id": string,"p_correlation_id"?: string,"p_paid_on": string,"p_reason"?: string,"p_receiver_id": string }; Returns: {
+              "amount": number,
+"client_id": string,
+"competency_id": string,
+"created_at": string,
+"id": string,
+"paid_on": string,
+"receiver_id": string,
+"state": Database["public"]['Enums']["receipt_state"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "receipts"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"ensure_competencies":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"mark_receipt_reversed":
+{ Args: { "p_correlation_id"?: string,"p_expected_updated_at": string,"p_reason"?: string,"p_receipt_id": string }; Returns: {
+              "amount": number,
+"client_id": string,
+"competency_id": string,
+"created_at": string,
+"id": string,
+"paid_on": string,
+"receiver_id": string,
+"state": Database["public"]['Enums']["receipt_state"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "receipts"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"monthly_values_for_period":
+{ Args: { "p_period_month": string }; Returns: {
+              "client_id": string,"monthly_value": string
+            }[]
+                           },
+"record_division":
+{ Args: { "p_competency_id": string,"p_correlation_id"?: string,"p_reason"?: string }; Returns: string
+                           },
 "register_proof_file":
 { Args: { "p_mime_type": string,"p_original_name": string,"p_sha256": string,"p_size_bytes": number }; Returns: {
               "deleted": boolean,"is_duplicate": boolean,"proof_file_id": string,"storage_path": string,"upload_status": Database["public"]['Enums']["proof_upload_status"]
             }[]
                            },
 "save_client":
-{ Args: { "p_acknowledged_duplicate_ids"?: (string)[],"p_aliases": Json,"p_client_id": string,"p_correlation_id"?: string,"p_default_monthly_value": string,"p_document": string,"p_expected_updated_at": string,"p_legal_name": string,"p_notes": string,"p_partner_ids": (string)[],"p_reason"?: string,"p_trade_name": string }; Returns: {
+{ Args: { "p_acknowledged_duplicate_ids"?: (string)[],"p_aliases": Json,"p_client_id": string,"p_correlation_id"?: string,"p_default_monthly_value": string,"p_document": string,"p_due_day": number,"p_expected_updated_at": string,"p_legal_name": string,"p_notes": string,"p_partner_ids": (string)[],"p_reason"?: string,"p_trade_name": string }; Returns: {
               "active": boolean,
 "created_at": string,
 "default_monthly_value": number,
 "document": string | null,
 "document_type": string | null,
+"due_day": number | null,
 "id": string,
 "legal_name": string,
 "normalized_name": string,
@@ -315,7 +487,7 @@ isOneToOne: false
                            },
 "search_clients":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_partner_id"?: string,"p_query"?: string,"p_status"?: string }; Returns: {
-              "active": boolean,"default_monthly_value": string,"document": string,"document_type": string,"id": string,"legal_name": string,"partner_count": number,"total_count": number,"trade_name": string,"updated_at": string
+              "active": boolean,"default_monthly_value": string,"document": string,"document_type": string,"due_day": number,"id": string,"legal_name": string,"partner_count": number,"total_count": number,"trade_name": string,"updated_at": string
             }[]
                            },
 "set_client_active":
@@ -325,6 +497,7 @@ isOneToOne: false
 "default_monthly_value": number,
 "document": string | null,
 "document_type": string | null,
+"due_day": number | null,
 "id": string,
 "legal_name": string,
 "normalized_name": string,
@@ -372,7 +545,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "app_role": "ADMINISTRATOR"|"OPERATOR"|"VIEWER"|"PARTNER","audit_kind": "ROW_CHANGE"|"EVENT","audit_source": "UI"|"IMPORT"|"SYSTEM"|"SCRIPT"|"DIRECT","client_alias_type": "NAME"|"DOCUMENT","proof_extraction_status": "NOT_REQUESTED"|"PENDING"|"PROCESSING"|"DONE"|"FAILED","proof_upload_status": "PENDING_UPLOAD"|"STORED","receiver_identifier_type": "NAME_VARIANT"|"PIX_KEY"|"BANK_ACCOUNT"
+            "app_role": "ADMINISTRATOR"|"OPERATOR"|"VIEWER"|"PARTNER","audit_kind": "ROW_CHANGE"|"EVENT","audit_source": "UI"|"IMPORT"|"SYSTEM"|"SCRIPT"|"DIRECT","client_alias_type": "NAME"|"DOCUMENT","proof_extraction_status": "NOT_REQUESTED"|"PENDING"|"PROCESSING"|"DONE"|"FAILED","proof_upload_status": "PENDING_UPLOAD"|"STORED","receipt_state": "CONFIRMED"|"REVERSED","receiver_identifier_type": "NAME_VARIANT"|"PIX_KEY"|"BANK_ACCOUNT"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -492,7 +665,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["ADMINISTRATOR", "OPERATOR", "VIEWER", "PARTNER"],"audit_kind": ["ROW_CHANGE", "EVENT"],"audit_source": ["UI", "IMPORT", "SYSTEM", "SCRIPT", "DIRECT"],"client_alias_type": ["NAME", "DOCUMENT"],"proof_extraction_status": ["NOT_REQUESTED", "PENDING", "PROCESSING", "DONE", "FAILED"],"proof_upload_status": ["PENDING_UPLOAD", "STORED"],"receiver_identifier_type": ["NAME_VARIANT", "PIX_KEY", "BANK_ACCOUNT"]
+            "app_role": ["ADMINISTRATOR", "OPERATOR", "VIEWER", "PARTNER"],"audit_kind": ["ROW_CHANGE", "EVENT"],"audit_source": ["UI", "IMPORT", "SYSTEM", "SCRIPT", "DIRECT"],"client_alias_type": ["NAME", "DOCUMENT"],"proof_extraction_status": ["NOT_REQUESTED", "PENDING", "PROCESSING", "DONE", "FAILED"],"proof_upload_status": ["PENDING_UPLOAD", "STORED"],"receipt_state": ["CONFIRMED", "REVERSED"],"receiver_identifier_type": ["NAME_VARIANT", "PIX_KEY", "BANK_ACCOUNT"]
           }
         }
 } as const

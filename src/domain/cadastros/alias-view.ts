@@ -45,12 +45,12 @@ export interface AliasKindOption {
   label: string;
 }
 
-/** Opções do filtro "Tipo" (UI 5.4: Todos · Apelido de sócio · Apelido de cliente · Variação do nome de recebedor · Chave Pix · Conta bancária). */
+/** Opções do filtro "Tipo" (UI 5.4: Todos · Apelido de sócio · Apelido de cliente · Variação do nome da conta · Chave Pix · Conta bancária). */
 export const ALIAS_KIND_OPTIONS: readonly AliasKindOption[] = [
   { value: "", label: "Todos" },
   { value: KIND_PARAMS.PARTNER_ALIAS, label: "Apelido de sócio" },
   { value: KIND_PARAMS.CLIENT_ALIAS, label: "Apelido de cliente" },
-  { value: KIND_PARAMS.NAME_VARIANT, label: "Variação do nome de recebedor" },
+  { value: KIND_PARAMS.NAME_VARIANT, label: "Variação do nome da conta" },
   { value: KIND_PARAMS.PIX_KEY, label: "Chave Pix" },
   { value: KIND_PARAMS.BANK_ACCOUNT, label: "Conta bancária" },
 ];
@@ -170,7 +170,7 @@ export interface AliasOwnerView {
    * não pareça ser do sócio (N-02). `null` nos demais e quando falta o sócio.
    */
   context: string | null;
-  /** "(sócio inativo)", "(recebedor inativo)" ou "(cliente inativo)" quando o dono está inativo; senão `null`. */
+  /** "(sócio inativo)", "(conta inativa)" ou "(cliente inativo)" quando o dono está inativo; senão `null`. */
   inactiveNote: string | null;
   /** Detalhe do dono; `null` quando falta o sócio de um recebedor (nunca inventa endereço). */
   href: string | null;
@@ -182,7 +182,7 @@ export interface AliasOwnerView {
  */
 const OWNER_INACTIVE_NOTES: Record<AliasOwnerSource["ownerKind"], string> = {
   PARTNER: "(sócio inativo)",
-  RECEIVER: "(recebedor inativo)",
+  RECEIVER: "(conta inativa)",
   CLIENT: "(cliente inativo)",
 };
 
@@ -212,7 +212,7 @@ export const ALIASES_DESCRIPTION =
   "Nomes, chaves e contas usados para reconhecer quem pagou e quem recebeu. Para alterar, abra o cadastro de quem é o dono.";
 export const ALIASES_SEARCH_HELP = "A busca ignora acento, maiúscula e pontuação.";
 export const ALIASES_EMPTY_TITLE = "Nenhum apelido cadastrado ainda.";
-export const ALIASES_EMPTY_TEXT = "Os apelidos e identificadores são cadastrados dentro de cada sócio, recebedor e cliente.";
+export const ALIASES_EMPTY_TEXT = "Os apelidos e identificadores são cadastrados dentro de cada sócio, conta e cliente.";
 export const ALIASES_NO_RESULT_TITLE = "Nenhum texto encontrado.";
 export const ALIASES_NO_ACTIVE_TITLE = "Nenhum texto ativo.";
 export const ALIASES_NO_INACTIVE_TITLE = "Nenhum texto inativo.";

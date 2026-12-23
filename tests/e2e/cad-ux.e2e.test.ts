@@ -81,8 +81,8 @@ describe("UXC-46: um h1 e título '{Página} · Financeiro Ultra'", () => {
     { label: "novo sócio", path: () => `${PARTNERS_PATH}/novo`, title: "Novo sócio", roles: ["admin"] },
     { label: "detalhe do sócio", path: () => `${PARTNERS_PATH}/${partnerP}`, title: "Sócio", roles: ["admin"] },
     { label: "edição do sócio", path: () => `${PARTNERS_PATH}/${partnerP}/editar`, title: "Editar sócio", roles: ["admin"] },
-    { label: "novo recebedor", path: () => `${PARTNERS_PATH}/${partnerP}/recebedores/novo`, title: "Novo recebedor", roles: ["admin"] },
-    { label: "edição do recebedor", path: () => `${PARTNERS_PATH}/${partnerP}/recebedores/${receiverId}`, title: "Recebedor", roles: ["admin"] },
+    { label: "novo recebedor", path: () => `${PARTNERS_PATH}/${partnerP}/recebedores/novo`, title: "Nova conta", roles: ["admin"] },
+    { label: "edição do recebedor", path: () => `${PARTNERS_PATH}/${partnerP}/recebedores/${receiverId}`, title: "Conta", roles: ["admin"] },
     { label: "Apelidos", path: () => "/configuracoes/aliases", title: "Apelidos", roles: ["admin"] },
   ];
 

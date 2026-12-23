@@ -256,18 +256,18 @@ select count(*) as h2 from public.set_receiver_active((select id from public.rec
 -- K1: cria cliente com dois sócios e um apelido, com motivo
 select count(*) as k1 from public.save_client(null, 'Cliente Aud Um', 'Fantasia Aud', '12.ABC.345/01DE-35', '100.50', 'obs',
   array[(select id from public.partners where name = 'Sócio Aud Alfa Dois'), (select id from public.partners where name = 'Sócio Aud Casc')],
-  '[{"type":"NAME","value":"Aud Um Apelido"}]'::jsonb, null, null, 'Cadastro do cliente', 'c2000000-0000-4000-8000-0000000000a1');
+  '[{"type":"NAME","value":"Aud Um Apelido"}]'::jsonb, null, null::smallint, null, 'Cadastro do cliente', 'c2000000-0000-4000-8000-0000000000a1');
 -- K2: renomeia, muda a mensalidade, retira um sócio e o apelido, com motivo
 select count(*) as k2 from public.save_client(pg_temp.cid('Cliente Aud Um'), 'Cliente Aud Um Novo', 'Fantasia Aud', '12ABC34501DE35', '120.00', 'obs',
-  array[(select id from public.partners where name = 'Sócio Aud Alfa Dois')], '[]'::jsonb, pg_temp.cv('Cliente Aud Um'), null,
+  array[(select id from public.partners where name = 'Sócio Aud Alfa Dois')], '[]'::jsonb, pg_temp.cv('Cliente Aud Um'), null::smallint, null,
   'Revisão contratual', 'c2000000-0000-4000-8000-0000000000a2');
 -- K3: muda só a mensalidade, sem motivo
 select count(*) as k3 from public.save_client(pg_temp.cid('Cliente Aud Um Novo'), 'Cliente Aud Um Novo', 'Fantasia Aud', '12ABC34501DE35', '121.00', 'obs',
-  array[(select id from public.partners where name = 'Sócio Aud Alfa Dois')], '[]'::jsonb, pg_temp.cv('Cliente Aud Um Novo'), null,
+  array[(select id from public.partners where name = 'Sócio Aud Alfa Dois')], '[]'::jsonb, pg_temp.cv('Cliente Aud Um Novo'), null::smallint, null,
   null, 'c2000000-0000-4000-8000-0000000000a3');
 -- K4: novo cliente com o mesmo nome, com o aviso confirmado e motivo
 select count(*) as k4 from public.save_client(null, 'Cliente Aud Um Novo', null, null, '50.00', null,
-  array[(select id from public.partners where name = 'Sócio Aud Alfa Dois')], '[]'::jsonb, null,
+  array[(select id from public.partners where name = 'Sócio Aud Alfa Dois')], '[]'::jsonb, null, null::smallint,
   array[pg_temp.cid('Cliente Aud Um Novo')], 'Filial com o mesmo nome', 'c2000000-0000-4000-8000-0000000000a4');
 -- K5 e K6: inativa (com motivo) e reativa (sem motivo)
 select count(*) as k5 from public.set_client_active(pg_temp.cid('Cliente Aud Um Novo'), false, pg_temp.cv('Cliente Aud Um Novo'),
@@ -281,7 +281,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"b1000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
 select throws_ok($$select public.save_partner(null, 'Sócio Aud Negado', null, null, 'tentativa', 'c2000000-0000-4000-8000-0000000000f9')$$,
   '42501', null, 'Operador não grava sócio (42501)');
-select throws_ok($$select public.save_client(null, 'Cliente Aud Negado', null, null, '10', null, '{}'::uuid[], '[]'::jsonb, null, null, 'tentativa', 'c2000000-0000-4000-8000-0000000000f8')$$,
+select throws_ok($$select public.save_client(null, 'Cliente Aud Negado', null, null, '10', null, '{}'::uuid[], '[]'::jsonb, null, null::smallint, null, 'tentativa', 'c2000000-0000-4000-8000-0000000000f8')$$,
   '42501', null, 'Operador não grava cliente (42501)');
 reset role;
 

@@ -138,6 +138,8 @@ export interface ClientDetail {
   documentType: DocumentType | null;
   /** Mensalidade em TEXTO decimal ("1500.00"). */
   monthlyValue: string;
+  /** Dia de vencimento, de 1 a 31, ou `null` quando ainda não foi informado. */
+  dueDay: number | null;
   notes: string | null;
   active: boolean;
   createdAt: string;
@@ -147,7 +149,7 @@ export interface ClientDetail {
   partners: ClientPartnerItem[];
   /** `n` da divisão 1/n: as indicações ativas (cujos sócios estão ativos, I-02). */
   activePartnerCount: number;
-  /** Apelidos. Operador e Visualizador só recebem os ativos (RLS, U-C16). */
+  /** Apelidos. Administrador e Operador recebem os inativos; o Visualizador, só os ativos (RLS). */
   aliases: ClientAliasItem[];
 }
 
@@ -159,7 +161,7 @@ export async function getClientDetail(supabase: AppSupabaseClient, id: string): 
     await supabase
       .from("clients")
       .select(
-        "id, legal_name, trade_name, document, document_type, default_monthly_value::text, notes, active, created_at, updated_at, client_partners(id, partner_id, active, partners(id, name, active)), client_aliases(id, alias, alias_type, normalized_value, active, created_at)",
+        "id, legal_name, trade_name, document, document_type, default_monthly_value::text, due_day, notes, active, created_at, updated_at, client_partners(id, partner_id, active, partners(id, name, active)), client_aliases(id, alias, alias_type, normalized_value, active, created_at)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -191,6 +193,7 @@ export async function getClientDetail(supabase: AppSupabaseClient, id: string): 
     document: client.document,
     documentType: toDocumentType(client.document_type),
     monthlyValue: client.default_monthly_value,
+    dueDay: client.due_day,
     notes: client.notes,
     active: client.active,
     createdAt: client.created_at,
@@ -302,6 +305,7 @@ export async function saveClient(ctx: CadastroContext, input: ClientSaveInput): 
       p_partner_ids: input.partnerIds,
       p_aliases: input.aliases,
       p_expected_updated_at: nullable(input.expectedUpdatedAt),
+      p_due_day: nullable(input.dueDay),
       p_acknowledged_duplicate_ids: input.acknowledgedDuplicateIds,
       p_reason: optional(input.reason),
       p_correlation_id: optional(ctx.correlationId),

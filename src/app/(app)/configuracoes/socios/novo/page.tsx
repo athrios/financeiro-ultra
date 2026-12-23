@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/form/breadcrumbs";
-import { guardPage } from "@/components/shell/page-guard";
+import { guardAdminPage } from "@/components/shell/page-guard";
 import { PageHeader } from "@/components/shell/page-header";
 import { ContentSkeleton } from "@/components/shell/skeletons";
 
@@ -24,7 +24,7 @@ export default function NewPartnerPage() {
 }
 
 async function NewPartnerContent() {
-  const guard = await guardPage(HREF);
+  const guard = await guardAdminPage(HREF);
   if (!guard.allowed) return guard.node;
 
   return (

@@ -25,6 +25,23 @@ const FORBIDDEN_MESSAGE = "Você não tem permissão para fazer esta alteração
  * sem papel ou inativo vira "forbidden"; só ADMINISTRATOR passa. É defesa e mensagem: a barreira
  * real é o banco (`private.require_admin()` dentro de cada função, que repete a conferência).
  */
+/**
+ * Como `authorizeAdmin`, para quem lança recebimento e marca Estornado: Administrador ou Operador.
+ * A página não é barreira. O banco repete a conferência em `private.require_operate()`.
+ */
+export async function authorizeOperate(): Promise<AdminAccess> {
+  const session = await getSession();
+
+  if (session.status === "anonymous") return { kind: "unauthenticated" };
+
+  if (session.status !== "active" || (session.profile.role !== "ADMINISTRATOR" && session.profile.role !== "OPERATOR")) {
+    return { kind: "forbidden", error: { code: "FORBIDDEN", message: FORBIDDEN_MESSAGE, hint: "OPERATE_REQUIRED" } };
+  }
+
+  const ctx = await getCadastroContext();
+  return { kind: "ok", ctx, userId: session.profile.userId };
+}
+
 export async function authorizeAdmin(): Promise<AdminAccess> {
   const session = await getSession();
 

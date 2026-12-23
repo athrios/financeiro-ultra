@@ -170,7 +170,7 @@ describe("receiverSaveSchema", () => {
 
   it("sócio obrigatório no novo; na edição, a versão", () => {
     expect(errorsOf(receiverSaveSchema.safeParse({ holderName: "Titular", identifiers: [] })).partnerId).toBe(
-      "Escolha o sócio do recebedor.",
+      "Escolha o sócio da conta.",
     );
     expect(
       errorsOf(receiverSaveSchema.safeParse({ id: RECEIVER_ID, holderName: "Titular", identifiers: [] })).expectedUpdatedAt,
@@ -271,6 +271,7 @@ describe("clientSaveSchema", () => {
       document: "12ABC34501DE35",
       documentType: "CNPJ",
       monthlyValue: "1500.00",
+      dueDay: null,
       notes: "Observação fictícia",
       partnerIds: [PARTNER_A, PARTNER_B],
       aliases: [

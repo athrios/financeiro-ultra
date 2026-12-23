@@ -63,6 +63,7 @@ async function EditClientContent({ params }: { params: Params }) {
     document: client.documentType ? maskDocument(client.documentType, client.document) : "",
     documentCanonical: client.document,
     monthlyValue: formatMoneyInput(client.monthlyValue),
+    dueDay: client.dueDay === null ? "" : String(client.dueDay),
     notes: client.notes ?? "",
     active: client.active,
     updatedAt: client.updatedAt,

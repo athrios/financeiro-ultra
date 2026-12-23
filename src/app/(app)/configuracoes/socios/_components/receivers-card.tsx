@@ -25,6 +25,8 @@ interface ReceiversCardProps {
   /** Todos os recebedores do sócio (ativos e inativos); o filtro é aplicado aqui. */
   receivers: readonly ReceiverListItem[];
   status: RowStatus;
+  /** Falso para o Operador: a leitura permanece, os botões de gravar somem. */
+  canWrite?: boolean;
 }
 
 /**
@@ -33,7 +35,7 @@ interface ReceiversCardProps {
  * fica na URL (`?recebedores=`), então funciona sem JavaScript. Tabela a partir de 768 px e cartões
  * abaixo. Cada linha traz Editar e Inativar/Reativar; o servidor confere tudo de novo ao confirmar.
  */
-export function ReceiversCard({ partner, receivers, status }: ReceiversCardProps) {
+export function ReceiversCard({ partner, receivers, status, canWrite = true }: ReceiversCardProps) {
   const shown = receivers.filter((receiver) =>
     status === "ALL" ? true : status === "ACTIVE" ? receiver.active : !receiver.active,
   );
@@ -45,11 +47,11 @@ export function ReceiversCard({ partner, receivers, status }: ReceiversCardProps
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>
-            <h2>Recebedores</h2>
+            <h2>Contas</h2>
           </CardTitle>
-          {partner.active && (
+          {canWrite && partner.active && (
             <Link href={receiverNewHref(partner.id)} className={cn(buttonVariants(), "h-11 md:h-9")}>
-              Novo recebedor
+              Nova conta
             </Link>
           )}
         </div>
@@ -59,7 +61,7 @@ export function ReceiversCard({ partner, receivers, status }: ReceiversCardProps
 
         <div>
           <StatusFilter
-            label="Situação dos recebedores"
+            label="Situação das contas"
             options={[
               { label: "Ativos", href: receiversFilterHref(partner.id, "ACTIVE"), current: status === "ACTIVE" },
               { label: "Inativos", href: receiversFilterHref(partner.id, "INACTIVE"), current: status === "INACTIVE" },
@@ -74,21 +76,21 @@ export function ReceiversCard({ partner, receivers, status }: ReceiversCardProps
             {empty.text && <p className="text-muted-foreground">{empty.text}</p>}
             {status === "ACTIVE" && inactiveTotal > 0 && (
               <p className="text-muted-foreground">
-                {inactiveTotal === 1 ? "Há 1 recebedor inativo neste sócio." : `Há ${inactiveTotal} recebedores inativos neste sócio.`}
+                {inactiveTotal === 1 ? "Há 1 conta inativa neste sócio." : `Há ${inactiveTotal} contas inativas neste sócio.`}
               </p>
             )}
             {partner.active && status !== "INACTIVE" && (
               <div>
                 <Link href={receiverNewHref(partner.id)} className={cn(buttonVariants(), "h-11 md:h-9")}>
-                  Novo recebedor
+                  Nova conta
                 </Link>
               </div>
             )}
           </div>
         ) : (
           <>
-            <ReceiversTable partner={partner} receivers={shown} />
-            <ReceiversCards partner={partner} receivers={shown} />
+            <ReceiversTable partner={partner} receivers={shown} canWrite={canWrite} />
+            <ReceiversCards partner={partner} receivers={shown} canWrite={canWrite} />
           </>
         )}
       </CardContent>
@@ -133,7 +135,7 @@ function RowActions({ partner, receiver }: { partner: ReceiversCardProps["partne
     <div className="flex flex-wrap items-center gap-2">
       <Link
         href={receiverHref(partner.id, receiver.id)}
-        aria-label={`Editar recebedor ${receiver.holderName}`}
+        aria-label={`Editar conta ${receiver.holderName}`}
         className={cn(buttonVariants({ variant: "outline" }), "h-11 md:h-8")}
       >
         Editar
@@ -164,11 +166,19 @@ function HolderCell({ partner, receiver }: { partner: ReceiversCardProps["partne
 }
 
 /** Tablet e desktop (a partir de 768 px): tabela de verdade, com cabeçalhos e legenda. */
-function ReceiversTable({ partner, receivers }: { partner: ReceiversCardProps["partner"]; receivers: readonly ReceiverListItem[] }) {
+function ReceiversTable({
+  partner,
+  receivers,
+  canWrite,
+}: {
+  partner: ReceiversCardProps["partner"];
+  receivers: readonly ReceiverListItem[];
+  canWrite: boolean;
+}) {
   return (
     <div className="hidden rounded-lg border md:block">
       <Table>
-        <TableCaption className="sr-only">Recebedores de {partner.name}</TableCaption>
+        <TableCaption className="sr-only">Contas de {partner.name}</TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead scope="col" className="pl-3">
@@ -177,9 +187,11 @@ function ReceiversTable({ partner, receivers }: { partner: ReceiversCardProps["p
             <TableHead scope="col">Chaves Pix</TableHead>
             <TableHead scope="col">Contas</TableHead>
             <TableHead scope="col">Situação</TableHead>
-            <TableHead scope="col">
-              <span className="sr-only">Ações</span>
-            </TableHead>
+            {canWrite && (
+              <TableHead scope="col">
+                <span className="sr-only">Ações</span>
+              </TableHead>
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -197,9 +209,11 @@ function ReceiversTable({ partner, receivers }: { partner: ReceiversCardProps["p
               <TableCell>
                 <StatusBadge active={receiver.active} />
               </TableCell>
-              <TableCell>
-                <RowActions partner={partner} receiver={receiver} />
-              </TableCell>
+              {canWrite && (
+                <TableCell>
+                  <RowActions partner={partner} receiver={receiver} />
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>
@@ -209,9 +223,17 @@ function ReceiversTable({ partner, receivers }: { partner: ReceiversCardProps["p
 }
 
 /** Celular (abaixo de 768 px): lista de cartões, com a mesma informação e na mesma ordem. */
-function ReceiversCards({ partner, receivers }: { partner: ReceiversCardProps["partner"]; receivers: readonly ReceiverListItem[] }) {
+function ReceiversCards({
+  partner,
+  receivers,
+  canWrite,
+}: {
+  partner: ReceiversCardProps["partner"];
+  receivers: readonly ReceiverListItem[];
+  canWrite: boolean;
+}) {
   return (
-    <ul aria-label="Recebedores" className="grid gap-3 md:hidden">
+    <ul aria-label="Contas" className="grid gap-3 md:hidden">
       {receivers.map((receiver) => (
         <li key={receiver.id} className="grid gap-2 rounded-lg border bg-background px-3 py-2">
           <div className="flex items-start justify-between gap-2">
@@ -233,8 +255,8 @@ function ReceiversCards({ partner, receivers }: { partner: ReceiversCardProps["p
                 <Accounts accounts={receiver.accounts} />
               </dd>
             </div>
-          </dl>
-          <RowActions partner={partner} receiver={receiver} />
+            </dl>
+          {canWrite && <RowActions partner={partner} receiver={receiver} />}
         </li>
       ))}
     </ul>

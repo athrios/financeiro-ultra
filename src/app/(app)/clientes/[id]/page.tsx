@@ -74,6 +74,7 @@ async function ClientContent({ params, searchParams }: { params: Params; searchP
   if (!client) notFound();
 
   const isAdmin = guard.role === "ADMINISTRATOR";
+  const canOpenPartner = isAdmin || guard.role === "OPERATOR";
   const flash = parseClientFlash(query.aviso);
   const typeLabel = clientTypeLabel(client.documentType);
   const documentLine = describeDocumentLine(client.document);
@@ -151,6 +152,13 @@ async function ClientContent({ params, searchParams }: { params: Params; searchP
               <Field label="Mensalidade padrão">
                 <span className="tabular-nums">{formatMonthlyValue(client.monthlyValue)}</span>
               </Field>
+              <Field label="Dia de vencimento">
+                {client.dueDay === null ? (
+                  <span className="text-muted-foreground">Não informado</span>
+                ) : (
+                  <span className="tabular-nums">{client.dueDay}</span>
+                )}
+              </Field>
               <Field label="Observações">
                 {client.notes ? (
                   <span className="whitespace-pre-line">{client.notes}</span>
@@ -174,7 +182,7 @@ async function ClientContent({ params, searchParams }: { params: Params; searchP
               <ul aria-label="Sócios do cliente" className="grid gap-1">
                 {currentPartners.map((partner) => (
                   <li key={partner.partnerId} className="break-words">
-                    {isAdmin ? (
+                    {canOpenPartner ? (
                       <Link
                         href={`/configuracoes/socios/${encodeURIComponent(partner.partnerId)}`}
                         className="inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring md:min-h-0"
@@ -210,7 +218,7 @@ async function ClientContent({ params, searchParams }: { params: Params; searchP
                 ))}
               </ul>
             )}
-            {isAdmin && inactiveAliases.length > 0 && (
+            {canOpenPartner && inactiveAliases.length > 0 && (
               <details className="rounded-lg border bg-background px-3 py-2">
                 <summary className="min-h-8 cursor-pointer font-medium">Apelidos inativos ({inactiveAliases.length})</summary>
                 <ul aria-label="Apelidos inativos" className="mt-2 grid gap-1 text-muted-foreground">

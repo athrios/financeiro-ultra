@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/form/breadcrumbs";
-import { guardPage } from "@/components/shell/page-guard";
+import { guardAdminPage } from "@/components/shell/page-guard";
 import { PageHeader } from "@/components/shell/page-header";
 import { ContentSkeleton } from "@/components/shell/skeletons";
 import { partnerDetailHref } from "@/domain/cadastros/partner-view";
@@ -32,7 +32,7 @@ export default function EditPartnerPage({ params }: { params: Params }) {
 }
 
 async function EditPartnerContent({ params }: { params: Params }) {
-  const guard = await guardPage(HREF);
+  const guard = await guardAdminPage(HREF);
   if (!guard.allowed) return guard.node;
 
   const { id } = await params;

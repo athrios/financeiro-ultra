@@ -79,7 +79,7 @@ describe("acesso às páginas de recebedor (matriz do plano, seção 6)", () => 
     expect(edit.status).toBe(200);
     expect(edit.html).toContain('name="expectedUpdatedAt"');
     expect(edit.text).toContain(holder);
-    expect(edit.text).toContain("Inativar recebedor");
+    expect(edit.text).toContain("Inativar conta");
   });
 
   it("o detalhe do sócio lista o recebedor com titular, Pix e conta", async () => {
@@ -155,7 +155,7 @@ describe("Server Actions de recebedor: permitido × negado (CA-16)", () => {
     expect(detail.text).not.toMatch(/Negado (operator|viewer|partner)/);
     expect(detail.text).not.toMatch(/Hack (operator|viewer|partner)/);
     const edit = await getPage(admin.jar, receiverPath());
-    expect(edit.text).not.toContain("Recebedor inativo");
+    expect(edit.text).not.toContain("Conta inativa");
   });
 });
 
@@ -207,25 +207,25 @@ describe("identificadores repetidos (CA-13)", () => {
   it("chave Pix repetida (mesmo em maiúsculas) é recusada", async () => {
     const result = await callAction(admin, newPath(), "saveReceiverAction", other({ pixKeys: [pix.toUpperCase()] }));
     expect(result.failed).toBe(true);
-    expect(result.text).toContain("Esta chave Pix já está cadastrada no recebedor");
+    expect(result.text).toContain("Esta chave Pix já está cadastrada na conta");
   });
 
   it("conta repetida (zeros à esquerda e separadores) é recusada", async () => {
     const result = await callAction(admin, newPath(), "saveReceiverAction", other({ accounts: [[account[0], "00001", `${digits}6`]] }));
     expect(result.failed).toBe(true);
-    expect(result.text).toContain("Esta conta já está cadastrada no recebedor");
+    expect(result.text).toContain("Esta conta já está cadastrada na conta");
   });
 
   it("forma do nome repetida (sem diferenciar maiúscula) é recusada", async () => {
     const result = await callAction(admin, newPath(), "saveReceiverAction", other({ variants: [variant.toLowerCase()] }));
     expect(result.failed).toBe(true);
-    expect(result.text).toContain("Esta forma do nome já está cadastrada no recebedor");
+    expect(result.text).toContain("Esta forma do nome já está cadastrada na conta");
   });
 
   it("chave Pix de recebedor de outro sócio é recusada e cita o sócio", async () => {
     const result = await callAction(admin, newPath(), "saveReceiverAction", other({ pixKeys: ["semente.a@example.com"] }));
     expect(result.failed).toBe(true);
-    expect(result.text).toMatch(/Esta chave Pix já está cadastrada no recebedor .* do sócio Sócio Exemplo A/);
+    expect(result.text).toMatch(/Esta chave Pix já está cadastrada na conta .* do sócio Sócio Exemplo A/);
   });
 
   it("forma do nome igual ao nome de um sócio é recusada", async () => {
@@ -283,8 +283,8 @@ describe("inativar e reativar recebedor (CA-11)", () => {
     expect(all.text).toContain(edited);
 
     const edit = await getPage(admin.jar, receiverPath());
-    expect(edit.text).toContain("Recebedor inativo");
-    expect(edit.text).toContain("Reativar recebedor");
+    expect(edit.text).toContain("Conta inativa");
+    expect(edit.text).toContain("Reativar conta");
   });
 
   it("reativa, e repetir é 'já ativo'", async () => {
@@ -380,7 +380,7 @@ describe("inativar o sócio com recebedores: cascata e confirmação (CA-12)", (
     expect(create.failed).toBe(true);
 
     const page = await getPage(admin.jar, `${PARTNERS_PATH}/${cascadePartner}/recebedores/novo`);
-    expect(page.text).toContain("Não é possível cadastrar recebedor para um sócio inativo");
+    expect(page.text).toContain("Não é possível cadastrar conta para um sócio inativo");
     expect(page.html).not.toContain('name="holderName"');
   });
 

@@ -20,15 +20,19 @@ export function isAdministrator(profile: Pick<ActiveProfile, "role">): boolean {
 }
 
 /**
- * Papel Sócio (login dos sócios, RAT-D011): sem acesso a dados de negócio até a decisão
- * P-02b. Hoje nenhum módulo é acessível a ele.
+ * Papel Sócio sem vínculo válido: o perfil tem `role = PARTNER` mas não há `partner_id`
+ * associado (ou o perfil não existe). Resulta na tela `PartnerNoScopeState`.
+ *
+ * Com a mudança 4 (23/12/2026, resposta do responsável item 5 e 14), o Sócio com
+ * `partner_id` associado (seja o cadastro ativo ou inativo) entra no shell completo
+ * com o menu do Visualizador. Apenas o Sócio sem `partner_id` continua neste estado.
  */
-export function isPartnerWithoutScope(profile: Pick<ActiveProfile, "role">): boolean {
-  return profile.role === "PARTNER";
+export function isPartnerWithoutScope(profile: Pick<ActiveProfile, "role" | "partnerId">): boolean {
+  return profile.role === "PARTNER" && !profile.partnerId;
 }
 
-/** O papel pode abrir este item de navegação? (Sócio: nunca, enquanto a P-02b estiver aberta.) */
-export function canAccessNavItem(profile: Pick<ActiveProfile, "role">, item: NavItem): boolean {
+/** O papel pode abrir este item de navegação? */
+export function canAccessNavItem(profile: Pick<ActiveProfile, "role" | "partnerId">, item: NavItem): boolean {
   if (isPartnerWithoutScope(profile)) return false;
   return canSeeNavItem(profile.role, item);
 }
@@ -62,7 +66,8 @@ export type AccessDecision =
 /**
  * Decisão de acesso para uma sessão e uma rota. `href` é o caminho do módulo (ex.:
  * "/competencias"); rotas fora da navegação (ex.: o Dashboard "/") usam o item "/".
- * Rota sem item de navegação é tratada como permitida a qualquer perfil ativo que não seja Sócio.
+ * Rota sem item de navegação é tratada como permitida a qualquer perfil ativo que não
+ * seja Sócio sem escopo.
  */
 export function decideAccess(session: SessionState, href: string): AccessDecision {
   if (session.status === "anonymous") return { kind: "anonymous" };

@@ -33,12 +33,12 @@ describe("endereços", () => {
 
 describe("avisos de sucesso do recebedor (chaves fixas)", () => {
   it.each([
-    ["recebedor-criado", "success", "Recebedor cadastrado."],
+    ["recebedor-criado", "success", "Conta cadastrada."],
     ["recebedor-salvo", "success", "Alterações salvas."],
-    ["recebedor-inativado", "success", "Recebedor inativado."],
-    ["recebedor-reativado", "success", "Recebedor reativado."],
-    ["recebedor-ja-inativo", "info", "Este recebedor já está inativo. A tela foi atualizada."],
-    ["recebedor-ja-ativo", "info", "Este recebedor já está ativo. A tela foi atualizada."],
+    ["recebedor-inativado", "success", "Conta inativada."],
+    ["recebedor-reativado", "success", "Conta reativada."],
+    ["recebedor-ja-inativo", "info", "Esta conta já está inativa. A tela foi atualizada."],
+    ["recebedor-ja-ativo", "info", "Esta conta já está ativa. A tela foi atualizada."],
   ] as const)("%s", (key, tone, message) => {
     expect(parsePartnerFlash(key)).toEqual({ tone, message });
     expect(partnerDetailHref(PARTNER, { key })).toBe(`/configuracoes/socios/${PARTNER}?aviso=${key}`);
@@ -50,7 +50,7 @@ describe("avisos de sucesso do recebedor (chaves fixas)", () => {
   });
 });
 
-describe("cartão Recebedores", () => {
+describe("cartão Contas", () => {
   it("variações do nome no singular e no plural; nada quando zero", () => {
     expect(describeVariantCount(0)).toBeNull();
     expect(describeVariantCount(1)).toBe("1 variação do nome");
@@ -59,17 +59,17 @@ describe("cartão Recebedores", () => {
 
   it("estado vazio por filtro", () => {
     expect(receiversEmptyMessage("ACTIVE")).toEqual({
-      title: "Este sócio ainda não tem recebedores.",
+      title: "Este sócio ainda não tem contas.",
       text: "Cadastre as contas e os nomes pelos quais este sócio recebe, para o sistema reconhecer os comprovantes.",
     });
-    expect(receiversEmptyMessage("INACTIVE")).toEqual({ title: "Nenhum recebedor inativo.", text: null });
+    expect(receiversEmptyMessage("INACTIVE")).toEqual({ title: "Nenhuma conta inativa.", text: null });
   });
 
-  it("T-26: Ativos vazio com recebedores inativos não diz que o sócio não tem recebedores", () => {
-    expect(receiversEmptyMessage("ACTIVE", true).title).toBe("Este sócio não tem recebedores ativos.");
-    expect(receiversEmptyMessage("ACTIVE", false).title).toBe("Este sócio ainda não tem recebedores.");
-    expect(receiversEmptyMessage("ALL", true).title).toBe("Este sócio ainda não tem recebedores.");
-    expect(receiversEmptyMessage("INACTIVE", true).title).toBe("Nenhum recebedor inativo.");
+  it("T-26: Ativos vazio com contas inativas não diz que o sócio não tem contas", () => {
+    expect(receiversEmptyMessage("ACTIVE", true).title).toBe("Este sócio não tem contas ativas.");
+    expect(receiversEmptyMessage("ACTIVE", false).title).toBe("Este sócio ainda não tem contas.");
+    expect(receiversEmptyMessage("ALL", true).title).toBe("Este sócio ainda não tem contas.");
+    expect(receiversEmptyMessage("INACTIVE", true).title).toBe("Nenhuma conta inativa.");
   });
 });
 
@@ -82,26 +82,26 @@ describe("inativar e reativar (UI 6.5)", () => {
   });
 
   it("textos exatos", () => {
-    expect(receiverDialogTitle("deactivate", "Titular Fictício A")).toBe("Inativar o recebedor Titular Fictício A?");
-    expect(receiverDialogTitle("reactivate", "Titular Fictício A")).toBe("Reativar o recebedor Titular Fictício A?");
+    expect(receiverDialogTitle("deactivate", "Titular Fictício A")).toBe("Inativar a conta Titular Fictício A?");
+    expect(receiverDialogTitle("reactivate", "Titular Fictício A")).toBe("Reativar a conta Titular Fictício A?");
     expect(receiverDialogTitle("blocked", "Titular Fictício A")).toBe("Não é possível reativar Titular Fictício A");
-    expect(reactivateReceiverDescription("Sócio Exemplo A")).toBe("Ele volta a ser usado para reconhecer comprovantes do sócio Sócio Exemplo A.");
+    expect(reactivateReceiverDescription("Sócio Exemplo A")).toBe("Ela volta a ser usada para reconhecer comprovantes do sócio Sócio Exemplo A.");
     expect(blockedReceiverDescription("Sócio Exemplo A")).toBe(
-      "O sócio Sócio Exemplo A está inativo. Reative o sócio antes de reativar o recebedor.",
+      "O sócio Sócio Exemplo A está inativo. Reative o sócio antes de reativar a conta.",
     );
-    expect(receiverActionLabel("deactivate")).toBe("Inativar recebedor");
-    expect(receiverActionLabel("reactivate")).toBe("Reativar recebedor");
+    expect(receiverActionLabel("deactivate")).toBe("Inativar conta");
+    expect(receiverActionLabel("reactivate")).toBe("Reativar conta");
     expect(receiverPendingLabel("deactivate")).toBe("Inativando…");
     expect(receiverPendingLabel("reactivate")).toBe("Reativando…");
-    expect(receiverUnexpectedMessage(true)).toBe("Não foi possível reativar o recebedor agora. Tente novamente em instantes.");
+    expect(receiverUnexpectedMessage(true)).toBe("Não foi possível reativar a conta agora. Tente novamente em instantes.");
   });
 });
 
 describe("formulário (UI 7)", () => {
   it("faixa de contexto: novo só com a primeira frase; edição com as duas", () => {
-    expect(receiverPartnerContext("Sócio Exemplo A", false)).toBe("Este recebedor pertence a Sócio Exemplo A e não pode mudar de sócio.");
+    expect(receiverPartnerContext("Sócio Exemplo A", false)).toBe("Esta conta pertence a Sócio Exemplo A e não pode mudar de sócio.");
     expect(receiverPartnerContext("Sócio Exemplo A", true)).toBe(
-      "Este recebedor pertence a Sócio Exemplo A e não pode mudar de sócio. Para passar a conta a outro sócio, inative este recebedor e cadastre outro.",
+      "Esta conta pertence a Sócio Exemplo A e não pode mudar de sócio. Para passar a conta a outro sócio, inative esta conta e cadastre outra.",
     );
   });
 

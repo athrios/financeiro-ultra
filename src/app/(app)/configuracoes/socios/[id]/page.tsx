@@ -75,6 +75,7 @@ async function PartnerContent({ params, searchParams }: { params: Params; search
   const activeReceivers = receivers.filter((receiver) => receiver.active);
   const receiversStatus = parseStatusParam(query.recebedores);
   const activeClientCount = clients.filter((client) => client.active).length;
+  const isAdmin = guard.role === "ADMINISTRATOR";
   const flash = parsePartnerFlash(query.aviso, query.n);
   const activeAliases = partner.aliases.filter((alias) => alias.active);
   const inactiveAliases = partner.aliases.filter((alias) => !alias.active);
@@ -89,21 +90,23 @@ async function PartnerContent({ params, searchParams }: { params: Params; search
         title={partner.name}
         meta={<StatusBadge active={partner.active} />}
         actions={
-          <>
-            <Link
-              href={`/configuracoes/socios/${id}/editar`}
-              className={cn(buttonVariants({ variant: "outline" }), "h-11 md:h-9")}
-            >
-              Editar
-            </Link>
-            <PartnerActiveControl
-              key={`${partner.id}:${partner.updatedAt}:${partner.active}`}
-              partner={{ id: partner.id, name: partner.name, active: partner.active, updatedAt: partner.updatedAt }}
-              clients={clients}
-              receivers={activeReceivers.map((receiver) => ({ id: receiver.id, holderName: receiver.holderName }))}
-              hasLinkedLogin={hasLinkedLogin}
-            />
-          </>
+          isAdmin ? (
+            <>
+              <Link
+                href={`/configuracoes/socios/${id}/editar`}
+                className={cn(buttonVariants({ variant: "outline" }), "h-11 md:h-9")}
+              >
+                Editar
+              </Link>
+              <PartnerActiveControl
+                key={`${partner.id}:${partner.updatedAt}:${partner.active}`}
+                partner={{ id: partner.id, name: partner.name, active: partner.active, updatedAt: partner.updatedAt }}
+                clients={clients}
+                receivers={activeReceivers.map((receiver) => ({ id: receiver.id, holderName: receiver.holderName }))}
+                hasLinkedLogin={hasLinkedLogin}
+              />
+            </>
+          ) : undefined
         }
       />
 
@@ -112,7 +115,7 @@ async function PartnerContent({ params, searchParams }: { params: Params; search
           <Alert variant="info" role="status">
             <CirclePause aria-hidden="true" />
             <AlertDescription>
-              Sócio inativo. Ele não pode ser indicado em clientes nem receber novos recebedores. Reative o sócio para
+              Sócio inativo. Ele não pode ser indicado em clientes nem receber novas contas. Reative o sócio para
               voltar a usá-lo.
             </AlertDescription>
           </Alert>
@@ -132,6 +135,7 @@ async function PartnerContent({ params, searchParams }: { params: Params; search
           partner={{ id: partner.id, name: partner.name, active: partner.active }}
           receivers={receivers}
           status={receiversStatus}
+          canWrite={isAdmin}
         />
 
         <Card>

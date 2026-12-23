@@ -126,7 +126,7 @@ describe("listActivePartnerNamesByClient", () => {
 describe("getClientDetail", () => {
   const detailRow = {
     id: CLIENT_ID, legal_name: "Cliente Modelo Ltda", trade_name: "Modelo", document: "12ABC34501DE35", document_type: "CNPJ",
-    default_monthly_value: "1500.00", notes: "Obs fictícia", active: true,
+    default_monthly_value: "1500.00", due_day: 10, notes: "Obs fictícia", active: true,
     created_at: "2026-11-01T10:00:00.000001+00:00", updated_at: VERSION,
     client_partners: [
       { id: "l2", partner_id: PARTNER_B, active: true, partners: { id: PARTNER_B, name: "Sócio Exemplo B", active: true } },
@@ -144,7 +144,7 @@ describe("getClientDetail", () => {
     const detail = await getClientDetail(fake.client, CLIENT_ID);
     expect(detail).toMatchObject({
       id: CLIENT_ID, legalName: "Cliente Modelo Ltda", tradeName: "Modelo", document: "12ABC34501DE35", documentType: "CNPJ",
-      monthlyValue: "1500.00", notes: "Obs fictícia", active: true, updatedAt: VERSION,
+      monthlyValue: "1500.00", dueDay: 10, notes: "Obs fictícia", active: true, updatedAt: VERSION,
       createdAt: "2026-11-01T10:00:00.000001+00:00", activePartnerCount: 2,
     });
     expect(detail!.partners).toEqual([
@@ -256,6 +256,7 @@ describe("saveClient", () => {
           p_partner_ids: [PARTNER_A, PARTNER_B],
           p_aliases: [{ type: "NAME", value: "Mod. Semente" }, { type: "DOCUMENT", value: "000.000.001-91" }],
           p_expected_updated_at: null,
+          p_due_day: null,
           p_acknowledged_duplicate_ids: [OTHER_CLIENT],
           p_reason: "Cadastro inicial",
           p_correlation_id: CORRELATION,

@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { ListPagination } from "@/components/form/list-pagination";
 import { StatusFilter } from "@/components/form/status-filter";
 import { EmptyState } from "@/components/shell/empty-state";
-import { guardAdminPage } from "@/components/shell/page-guard";
+import { guardPage } from "@/components/shell/page-guard";
 import { PageHeader } from "@/components/shell/page-header";
 import { ContentSkeleton } from "@/components/shell/skeletons";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -65,7 +65,7 @@ export default function AliasesPage({ searchParams }: { searchParams: SearchPara
 }
 
 async function AliasesContent({ searchParams }: { searchParams: SearchParams }) {
-  const guard = await guardAdminPage(ALIASES_HREF);
+  const guard = await guardPage(ALIASES_HREF);
   if (!guard.allowed) return guard.node;
 
   const params = parseAliasListParams(await searchParams);

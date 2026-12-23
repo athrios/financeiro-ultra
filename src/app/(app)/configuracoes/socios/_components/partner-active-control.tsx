@@ -147,8 +147,8 @@ export function PartnerActiveControl({ partner, clients, receivers, hasLinkedLog
         >
           {variant === "cascade" && (
             <>
-              <div role="region" aria-label="Lista de recebedores" tabIndex={0} className="max-h-64 overflow-y-auto rounded-lg border outline-none focus-visible:ring-3 focus-visible:ring-ring">
-                <ul aria-label="Recebedores que serão inativados" className="grid divide-y text-sm">
+              <div role="region" aria-label="Lista de contas" tabIndex={0} className="max-h-64 overflow-y-auto rounded-lg border outline-none focus-visible:ring-3 focus-visible:ring-ring">
+                <ul aria-label="Contas que serão inativadas" className="grid divide-y text-sm">
                   {currentReceivers.map((receiver) => (
                     <li key={receiver.id} className="px-3 py-2 break-words">
                       {receiver.holderName}

@@ -369,7 +369,7 @@ create function pg_temp.sc(
   p_aliases jsonb default '[]'::jsonb, p_ver timestamptz default null, p_ack uuid[] default null,
   p_reason text default null, p_corr uuid default null, p_trade text default null, p_notes text default null
 ) returns setof public.clients language sql as $$
-  select * from public.save_client(p_id, p_name, p_trade, p_doc, p_amount, p_notes, p_partners, p_aliases, p_ver, p_ack, p_reason, p_corr)
+  select * from public.save_client(p_id, p_name, p_trade, p_doc, p_amount, p_notes, p_partners, p_aliases, p_ver, null::smallint, p_ack, p_reason, p_corr)
 $$;
 
 insert into public.partners (id, name, active) values

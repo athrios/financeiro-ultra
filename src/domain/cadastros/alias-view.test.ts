@@ -34,7 +34,7 @@ describe("tipos (UI 5.4)", () => {
       "Todos",
       "Apelido de sócio",
       "Apelido de cliente",
-      "Variação do nome de recebedor",
+      "Variação do nome da conta",
       "Chave Pix",
       "Conta bancária",
     ]);
@@ -192,7 +192,7 @@ describe("describeAliasOwner (coluna Pertence a, UI 5.4)", () => {
   it("dono inativo: o aviso diz se é sócio, recebedor ou cliente (SEG-CAD-08b)", () => {
     const base = { ownerId: OWNER, partnerId: PARTNER, partnerName: "Sócio Exemplo B", ownerActive: false };
     expect(describeAliasOwner({ ...base, ownerKind: "PARTNER", ownerName: "Sócio Exemplo B" }).inactiveNote).toBe("(sócio inativo)");
-    expect(describeAliasOwner({ ...base, ownerKind: "RECEIVER", ownerName: "Titular Exemplo" }).inactiveNote).toBe("(recebedor inativo)");
+    expect(describeAliasOwner({ ...base, ownerKind: "RECEIVER", ownerName: "Titular Exemplo" }).inactiveNote).toBe("(conta inativa)");
     expect(describeAliasOwner({ ...base, ownerKind: "CLIENT", ownerName: "Cliente Exemplo Ltda", partnerId: null, partnerName: null }).inactiveNote).toBe(
       "(cliente inativo)",
     );
@@ -203,7 +203,7 @@ describe("describeAliasOwner (coluna Pertence a, UI 5.4)", () => {
     expect(inactive.label).toBe("Titular Exemplo");
     // N-02: o sócio vem depois do aviso, que fica colado ao titular.
     expect(inactive.context).toBe(" · sócio Sócio Exemplo B");
-    expect(inactive.inactiveNote).toBe("(recebedor inativo)");
+    expect(inactive.inactiveNote).toBe("(conta inativa)");
     expect(inactive.href).toBe(`/configuracoes/socios/${PARTNER}/recebedores/${OWNER}`);
     const active = describeAliasOwner({ ownerKind: "PARTNER", ownerId: OWNER, ownerName: "Sócio Exemplo A", partnerId: OWNER, partnerName: "Sócio Exemplo A", ownerActive: true });
     expect(active.inactiveNote).toBeNull();

@@ -83,7 +83,7 @@ create function pg_temp.scl(
   p_ver timestamptz default null, p_partners uuid[] default null
 ) returns setof public.clients language sql as $$
   select * from public.save_client(p_id, p_name, null, p_doc, '100', null,
-    coalesce(p_partners, array[pg_temp.pid('Sócio Lim CA')]), p_aliases, p_ver)
+    coalesce(p_partners, array[pg_temp.pid('Sócio Lim CA')]), p_aliases, p_ver, null::smallint)
 $$;
 
 -- Geradores de listas de identificadores (g de p_from a p_to).

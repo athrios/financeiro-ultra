@@ -8,6 +8,8 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
+-- Plano ajustado para a mudança 4 (23/12/2026): PARTNER agora lê como VIEWER.
+-- As asserções de "PARTNER não lê partners" e "PARTNER não lê proof_files" foram substituídas.
 select plan(44);
 
 -- -----------------------------------------------------------------------------
@@ -55,7 +57,7 @@ select throws_ok($$delete from public.profiles where id = 'f1000000-0000-4000-80
   '42501', null, 'ADMINISTRATOR não exclui perfis pela API');
 
 -- -----------------------------------------------------------------------------
--- OPERATOR: lê negócio, só o próprio perfil, sem auditoria
+-- OPERATOR: lê negócio, só o próprio perfil, e a auditoria (leitura alinhada ao Administrador)
 -- -----------------------------------------------------------------------------
 reset role;
 set local role authenticated;
@@ -63,7 +65,7 @@ select set_config('request.jwt.claims', '{"sub":"f1000000-0000-4000-8000-0000000
 
 select is((select count(*) from public.partners where name like 'Sócio Teste%'), 2::bigint, 'OPERATOR lê partners');
 select is((select count(*) from public.profiles), 1::bigint, 'OPERATOR lê apenas o próprio perfil');
-select is((select count(*) from public.audit_logs), 0::bigint, 'OPERATOR não lê a auditoria');
+select cmp_ok((select count(*) from public.audit_logs), '>', 0::bigint, 'OPERATOR lê a auditoria');
 select is((select count(*) from public.proof_files where uploaded_by::text like 'f1000000-%'), 1::bigint, 'OPERATOR lê proof_files');
 select throws_ok($$update public.profiles set role = 'ADMINISTRATOR' where id = 'f1000000-0000-4000-8000-000000000002'$$,
   '42501', null, 'OPERATOR não se autopromove');
@@ -86,17 +88,18 @@ select throws_ok($$select * from public.register_proof_file(repeat('b', 64), 'ap
   '42501', null, 'VIEWER não registra comprovante');
 
 -- -----------------------------------------------------------------------------
--- PARTNER: negado por padrão até P-02b (CA-06), lê só o próprio perfil
+-- PARTNER: lê o mesmo que o VIEWER a partir da mudança 4 (23/12/2026, resposta item 5 e 14).
+-- Não lê auditoria. Não escreve. Não registra comprovante.
 -- -----------------------------------------------------------------------------
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"f1000000-0000-4000-8000-000000000004","role":"authenticated"}', true);
 
-select is((select count(*) from public.partners), 0::bigint, 'PARTNER não lê partners (negado por padrão)');
+select is((select count(*) from public.partners where name like 'Sócio Teste%'), 2::bigint, 'PARTNER lê partners (igual ao VIEWER, mudança 4)');
 select is((select count(*) from public.profiles), 1::bigint, 'PARTNER lê apenas o próprio perfil');
-select is((select role::text from public.profiles), 'PARTNER', 'O próprio perfil do PARTNER mostra o papel (estado "sem escopo")');
-select is((select count(*) from public.audit_logs), 0::bigint, 'PARTNER não lê a auditoria');
-select is((select count(*) from public.proof_files), 0::bigint, 'PARTNER não lê proof_files');
+select is((select role::text from public.profiles), 'PARTNER', 'O próprio perfil do PARTNER mostra o papel');
+select is((select count(*) from public.audit_logs), 0::bigint, 'PARTNER não lê a auditoria (igual ao VIEWER)');
+select is((select count(*) from public.proof_files where uploaded_by::text like 'f1000000-%'), 1::bigint, 'PARTNER lê proof_files (igual ao VIEWER, mudança 4)');
 select throws_ok($$select * from public.register_proof_file(repeat('b', 64), 'application/pdf', 10, 'x.pdf')$$,
   '42501', null, 'PARTNER não registra comprovante');
 select throws_ok($$update public.profiles set partner_id = 'f2000000-0000-4000-8000-000000000002' where id = 'f1000000-0000-4000-8000-000000000004'$$,

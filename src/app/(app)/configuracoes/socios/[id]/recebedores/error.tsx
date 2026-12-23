@@ -8,7 +8,7 @@ export default function ReceiverError({ error, retry }: { error: unknown; retry:
     <ErrorPanel
       error={error}
       retry={retry}
-      title="Não foi possível carregar este recebedor."
+      title="Não foi possível carregar esta conta."
       description="Tente novamente em instantes."
     />
   );

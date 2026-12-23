@@ -6,8 +6,8 @@
  * "Partes" (RAT-D017). NÃO existe "Regras de divisão" (RAT-D015).
  *
  * `roles` serve APENAS para a experiência (o que o menu mostra). A autorização real é
- * do servidor e do RLS. Para o papel PARTNER nada é mostrado enquanto a P-02b estiver
- * aberta (negar por padrão).
+ * do servidor e do RLS. Com a mudança 4 (23/12/2026), PARTNER vê o mesmo menu do
+ * VIEWER nos itens marcados com ALL_BUT_ADMIN_ONLY_AND_CADASTROS.
  */
 
 import type { UserRole } from "@/lib/roles";
@@ -41,9 +41,16 @@ export interface NavItem {
   description: string;
 }
 
-const ALL_BUT_PARTNER = ["ADMINISTRATOR", "OPERATOR", "VIEWER"] as const satisfies readonly UserRole[];
+/**
+ * Dashboard, Competências, Recebimentos, Clientes, Pendências, Apuração, Compensações.
+ * Inclui PARTNER (Sócio) a partir da mudança 4 (23/12/2026, resposta do responsável item 5).
+ * O Sócio vê exatamente o mesmo menu que o VIEWER nesses itens.
+ */
+const ALL_BUT_PARTNER = ["ADMINISTRATOR", "OPERATOR", "VIEWER", "PARTNER"] as const satisfies readonly UserRole[];
 const OPERATIONAL = ["ADMINISTRATOR", "OPERATOR"] as const satisfies readonly UserRole[];
 const ADMIN_ONLY = ["ADMINISTRATOR"] as const satisfies readonly UserRole[];
+/** Cadastro que o Operador lê e só o Administrador grava. Sócio não acessa. */
+const READ_CADASTRO = ["ADMINISTRATOR", "OPERATOR"] as const satisfies readonly UserRole[];
 
 export const NAV_SECTION_LABELS: Readonly<Record<NavSectionId, string | null>> = {
   inicio: null,
@@ -69,8 +76,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "calendar-days",
     section: "operacao",
     roles: ALL_BUT_PARTNER,
-    available: false,
-    description: "Abertura, conferência, apuração, liquidação e reabertura de competências.",
+    available: true,
+    description: "Meses já abertos, lançamento de recebimentos e a divisão gravada.",
   },
   {
     label: "Recebimentos",
@@ -78,7 +85,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: "banknote",
     section: "operacao",
     roles: ALL_BUT_PARTNER,
-    available: false,
+    available: true,
     description: "Registro e consulta dos recebimentos dos clientes.",
   },
   {
@@ -131,9 +138,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: "/configuracoes/socios",
     icon: "handshake",
     section: "configuracoes",
-    roles: ADMIN_ONLY,
+    roles: READ_CADASTRO,
     available: true,
-    description: "Cadastro de sócios, seus recebedores e apelidos.",
+    description: "Cadastro de sócios, suas contas e apelidos.",
   },
   {
     label: "Usuários",
@@ -146,12 +153,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
   },
   {
     // R-G05: "alias" só no código e no banco; o menu diz "Apelidos". A rota segue /configuracoes/aliases
-    // (lista consolidada só de leitura, E7 da CAD-001; só o Administrador).
+    // (lista consolidada só de leitura). Administrador e Operador leem; o Visualizador não.
     label: "Apelidos",
     href: "/configuracoes/aliases",
     icon: "tags",
     section: "configuracoes",
-    roles: ADMIN_ONLY,
+    roles: READ_CADASTRO,
     available: true,
     description: "Nomes, chaves e contas usados para reconhecer quem pagou e quem recebeu.",
   },

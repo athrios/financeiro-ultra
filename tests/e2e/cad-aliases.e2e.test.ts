@@ -110,7 +110,7 @@ describe("o que cada cadastro deixa pesquisável, com o dono certo", () => {
     const page = await getPage(admin.jar, query(run));
     expect(page.status).toBe(200);
     for (const text of [partnerAlias, clientAlias, variant, pix]) expect(page.text, text).toContain(text);
-    for (const label of ["Apelido de sócio", "Apelido de cliente", "Variação do nome de recebedor", "Chave Pix"]) {
+    for (const label of ["Apelido de sócio", "Apelido de cliente", "Variação do nome da conta", "Chave Pix"]) {
       expect(page.text, label).toContain(label);
     }
     expect(page.html).toContain(`href="${PARTNERS_PATH}/${partnerId}"`);
@@ -205,7 +205,7 @@ describe("situação, paginação e entradas hostis", () => {
     const page = await getPage(admin.jar, query(run));
     expect(page.text).toContain(variant);
     // N-02: o aviso fica colado ao titular e o sócio vem depois, para o parêntese não parecer ser do sócio.
-    expect(page.text).toMatch(/Titular dos Apelidos [^·]*\(recebedor inativo\)\s*· sócio Sócio dos Apelidos/);
+    expect(page.text).toMatch(/Titular dos Apelidos [^·]*\(conta inativa\)\s*· sócio Sócio dos Apelidos/);
   });
 
   it("sem resultado: estado vazio com 'Limpar filtros'", async () => {

@@ -88,7 +88,7 @@ export function parsePartnerFlash(
 
   switch (key) {
     case "criado":
-      return { tone: "success", message: "Sócio cadastrado. Agora você pode cadastrar os recebedores dele." };
+      return { tone: "success", message: "Sócio cadastrado. Agora você pode cadastrar as contas dele." };
     case "salvo":
       return { tone: "success", message: "Alterações salvas." };
     case "inativado":
@@ -100,27 +100,27 @@ export function parsePartnerFlash(
     case "ja-ativo":
       return { tone: "info", message: "Este sócio já está ativo. A tela foi atualizada." };
     case "recebedor-criado":
-      return { tone: "success", message: "Recebedor cadastrado." };
+      return { tone: "success", message: "Conta cadastrada." };
     case "recebedor-salvo":
       return { tone: "success", message: "Alterações salvas." };
     case "recebedor-inativado":
-      return { tone: "success", message: "Recebedor inativado." };
+      return { tone: "success", message: "Conta inativada." };
     case "recebedor-reativado":
-      return { tone: "success", message: "Recebedor reativado." };
+      return { tone: "success", message: "Conta reativada." };
     case "recebedor-ja-inativo":
-      return { tone: "info", message: "Este recebedor já está inativo. A tela foi atualizada." };
+      return { tone: "info", message: "Esta conta já está inativa. A tela foi atualizada." };
     case "recebedor-ja-ativo":
-      return { tone: "info", message: "Este recebedor já está ativo. A tela foi atualizada." };
+      return { tone: "info", message: "Esta conta já está ativa. A tela foi atualizada." };
     default:
       return null;
   }
 }
 
-/** UI 6.1: "Sócio inativado." / "... 1 recebedor inativado junto." / "... {n} recebedores inativados junto." */
+/** UI 6.1: "Sócio inativado." / "... 1 conta inativada junto." / "... {n} contas inativadas junto." */
 export function inactivatedMessage(receiverCount: number): string {
   if (receiverCount <= 0) return "Sócio inativado.";
-  if (receiverCount === 1) return "Sócio inativado. 1 recebedor inativado junto.";
-  return `Sócio inativado. ${receiverCount} recebedores inativados junto.`;
+  if (receiverCount === 1) return "Sócio inativado. 1 conta inativada junto.";
+  return `Sócio inativado. ${receiverCount} contas inativadas junto.`;
 }
 
 /** Caminho do detalhe com o aviso (o redirecionamento da ação). */
@@ -166,25 +166,25 @@ export function blockedHowTo(name: string): string {
   return `Como retirar: abra o cliente, desmarque ${name} em “Sócios do cliente” e salve. Um cliente ativo precisa continuar com pelo menos um sócio. Se ${name} for o único, indique outro sócio antes.`;
 }
 
-/** "Os {n} recebedores ativos deste sócio serão inativados junto:" (6.1 B). */
+/** "As {n} contas ativas deste sócio serão inativadas junto:" (6.1 B). */
 export function cascadeDescription(receiverCount: number): string {
   return receiverCount === 1
-    ? "O recebedor ativo deste sócio será inativado junto:"
-    : `Os ${receiverCount} recebedores ativos deste sócio serão inativados junto:`;
+    ? "A conta ativa deste sócio será inativada junto:"
+    : `As ${receiverCount} contas ativas deste sócio serão inativadas junto:`;
 }
 
 export const CASCADE_NOTE =
-  "Ao reativar o sócio, os recebedores continuam inativos até você reativá-los um a um. Nada é apagado: os cadastros e o histórico continuam guardados.";
+  "Ao reativar o sócio, as contas continuam inativas até você reativá-las uma a uma. Nada é apagado: os cadastros e o histórico continuam guardados.";
 
 export const LINKED_LOGIN_DIALOG_NOTE =
   "O login ligado a este sócio não é alterado, mas o vínculo com este cadastro deixa de valer enquanto ele estiver inativo.";
 
 export function plainInactivateDescription(name: string): string {
-  return `${name} não está em nenhum cliente e não tem recebedores ativos. O cadastro e o histórico continuam guardados, e você pode reativá-lo depois.`;
+  return `${name} não está em nenhum cliente e não tem contas ativas. O cadastro e o histórico continuam guardados, e você pode reativá-lo depois.`;
 }
 
 export const REACTIVATE_DESCRIPTION =
-  "O sócio volta a poder ser indicado em clientes e a ter recebedores. Ele não volta sozinho para os clientes de onde saiu, e os recebedores inativados continuam inativos até você reativá-los.";
+  "O sócio volta a poder ser indicado em clientes e a ter contas. Ele não volta sozinho para os clientes de onde saiu, e as contas inativadas continuam inativas até você reativá-las.";
 
 /** Rótulo do botão de ação (6.6): específico, nunca "OK". */
 export function partnerActionLabel(variant: Exclude<PartnerActiveVariant, "blocked">, receiverCount: number): string {
@@ -194,7 +194,7 @@ export function partnerActionLabel(variant: Exclude<PartnerActiveVariant, "block
     case "plain":
       return "Inativar sócio";
     case "cascade":
-      return receiverCount === 1 ? "Inativar sócio e 1 recebedor" : `Inativar sócio e ${receiverCount} recebedores`;
+      return receiverCount === 1 ? "Inativar sócio e 1 conta" : `Inativar sócio e ${receiverCount} contas`;
   }
 }
 

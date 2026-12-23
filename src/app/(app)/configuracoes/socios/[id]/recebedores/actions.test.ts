@@ -160,7 +160,7 @@ describe("saveReceiverAction", () => {
     const long = await run(() => saveReceiverAction(IDLE_FORM, formOf([["partnerId", PARTNER], ["holderName", "x".repeat(201)]])));
     expect(long.state).toMatchObject({ fieldErrors: { holderName: "O nome do titular pode ter no máximo 200 caracteres." } });
     const noPartner = await run(() => saveReceiverAction(IDLE_FORM, formOf([["holderName", "Titular"]])));
-    expect(noPartner.state).toMatchObject({ status: "error", error: { code: "VALIDATION", message: "Escolha o sócio do recebedor." } });
+    expect(noPartner.state).toMatchObject({ status: "error", error: { code: "VALIDATION", message: "Escolha o sócio da conta." } });
     expect(fake.rpcCalls).toHaveLength(0);
   });
 
@@ -193,7 +193,7 @@ describe("saveReceiverAction", () => {
     expect(fake.rpcCalls).toHaveLength(0);
   });
 
-  it("novo: monta os identificadores por tipo, chama save_receiver e leva ao sócio com 'Recebedor cadastrado'", async () => {
+  it("novo: monta os identificadores por tipo, chama save_receiver e leva ao sócio com 'Conta cadastrada'", async () => {
     const fake = createFakeSupabase({ rpc: { save_receiver: () => ok(writeRow()) } });
     allowAdmin(fake);
     const { state, redirectedTo } = await run(() => saveReceiverAction(IDLE_FORM, createForm()));
@@ -266,7 +266,7 @@ describe("saveReceiverAction", () => {
       error: {
         code: "CONFLICT",
         hint: "STALE_VERSION",
-        message: "Este recebedor foi alterado enquanto você editava. Suas alterações não foram salvas.",
+        message: "Esta conta foi alterada enquanto você editava. Suas alterações não foram salvas.",
         details: { hint: "STALE_VERSION", currentUpdatedAt: NEW_VERSION },
       },
     });
@@ -274,9 +274,9 @@ describe("saveReceiverAction", () => {
   });
 
   it.each([
-    ["PIX_KEY", "pixKeys", "Esta chave Pix já está cadastrada no recebedor Titular Fictício B, do sócio Sócio Exemplo B."],
-    ["BANK_ACCOUNT", "accounts", "Esta conta já está cadastrada no recebedor Titular Fictício B, do sócio Sócio Exemplo B."],
-    ["NAME_VARIANT", "variants", "Esta forma do nome já está cadastrada no recebedor Titular Fictício B, do sócio Sócio Exemplo B."],
+    ["PIX_KEY", "pixKeys", "Esta chave Pix já está cadastrada na conta Titular Fictício B, do sócio Sócio Exemplo B."],
+    ["BANK_ACCOUNT", "accounts", "Esta conta já está cadastrada na conta Titular Fictício B, do sócio Sócio Exemplo B."],
+    ["NAME_VARIANT", "variants", "Esta forma do nome já está cadastrada na conta Titular Fictício B, do sócio Sócio Exemplo B."],
   ] as const)("%s repetido em outro recebedor: a frase da UI 7.2 vai à lista %s", async (type, field, message) => {
     const fake = createFakeSupabase({
       rpc: { save_receiver: () => fail(dbError("23505", "IDENTIFIER_TAKEN", { field: "identifiers", identifier_type: type, value: "x", owner: OWNER })) },
@@ -298,7 +298,7 @@ describe("saveReceiverAction", () => {
     allowAdmin(fake);
     const { state } = await run(() => saveReceiverAction(IDLE_FORM, createForm()));
     expect(state).toMatchObject({
-      fieldErrors: { variants: "Este nome já é usado pelo sócio Sócio Exemplo B. Use um nome que identifique só este recebedor." },
+      fieldErrors: { variants: "Este nome já é usado pelo sócio Sócio Exemplo B. Use um nome que identifique só esta conta." },
     });
   });
 
@@ -398,7 +398,7 @@ describe("setReceiverActiveAction", () => {
     expect(fake.rpcCalls[0].args.p_reason).toBeUndefined();
   });
 
-  it("reativar: avisa 'Recebedor reativado'", async () => {
+  it("reativar: avisa 'Conta reativada'", async () => {
     const fake = createFakeSupabase({
       tables: { receivers: () => ok(receiverRow({ active: false })) },
       rpc: { set_receiver_active: () => ok(writeRow({ active: true })) },
@@ -462,7 +462,7 @@ describe("setReceiverActiveAction", () => {
     expect(redirectedTo).toBeNull();
     expect(state).toMatchObject({
       status: "error",
-      error: { code: "CONFLICT", hint: "STALE_VERSION", message: "Este recebedor foi alterado por outra pessoa. A inativação não foi feita. Atualize a tela e tente de novo." },
+      error: { code: "CONFLICT", hint: "STALE_VERSION", message: "Esta conta foi alterada por outra pessoa. A inativação não foi feita. Atualize a tela e tente de novo." },
     });
   });
 

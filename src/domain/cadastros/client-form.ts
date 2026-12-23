@@ -26,6 +26,7 @@ export const CLIENT_FORM_FIELDS = [
   "document",
   "documentType",
   "monthlyValue",
+  "dueDay",
   "notes",
   "partnerIds",
   "aliases",
@@ -39,6 +40,7 @@ export const CLIENT_FIELD_LABELS: Readonly<Record<ClientFormField, string>> = {
   document: "Documento",
   documentType: "Tipo de documento",
   monthlyValue: "Mensalidade padrão",
+  dueDay: "Dia de vencimento",
   notes: "Observações",
   partnerIds: "Sócios do cliente",
   aliases: "Apelidos",
@@ -69,6 +71,7 @@ export function readClientSaveForm(form: FormDataLike) {
     documentType: readField(form, "documentType"),
     document: text(form.get("document")),
     monthlyValue: text(form.get("monthlyValue")) ?? "",
+    dueDay: text(form.get("dueDay")),
     notes: text(form.get("notes")),
     partnerIds: readFieldList(form, "partnerIds"),
     aliases,
@@ -174,12 +177,16 @@ export function validateMoneyField(value: string): string | null {
 
 export const LEGAL_NAME_REQUIRED_MESSAGE = "Informe o nome ou a razão social.";
 export const NO_PARTNER_FORM_MESSAGE = "Escolha pelo menos um sócio. Todo cliente ativo precisa de um.";
+export const DUE_DAY_MESSAGE = "Informe um dia de 1 a 31, ou deixe em branco.";
+export const DUE_DAY_HELP = "Dia do mês, de 1 a 31. A competência mostra a data quando o mês tem esse dia.";
 
 export interface ClientLocalValues {
   legalName: string;
   choice: DocumentChoice;
   document: string;
   monthlyValue: string;
+  /** Ausente: a tela antiga não conferia o dia. Vazio é válido. */
+  dueDay?: string;
   partnerCount: number;
   /** Cliente ativo exige sócio; o inativo pode ficar sem (R-C10). */
   clientActive: boolean;
@@ -193,6 +200,7 @@ export function validateClientLocally(values: ClientLocalValues): Partial<Record
   if (documentError) errors.document = documentError;
   const moneyError = validateMoneyField(values.monthlyValue);
   if (moneyError) errors.monthlyValue = moneyError;
+  if (values.dueDay !== undefined && !isDueDayText(values.dueDay)) errors.dueDay = DUE_DAY_MESSAGE;
   if (values.clientActive && values.partnerCount === 0) errors.partnerIds = NO_PARTNER_FORM_MESSAGE;
   return errors;
 }
@@ -238,23 +246,28 @@ export interface PartnerChoice {
 // Confirmação da edição (UI 4.1.8)
 // -----------------------------------------------------------------------------------------------
 
+export interface ClientConfirmationChanges {
+  partners: { before: string[]; after: string[]; division: string | null } | null;
+  document: { before: string; after: string } | null;
+  /** Só entra quando o diálogo já abriu por sócios ou documento e o dia também mudou. */
+  dueDay?: { before: string; after: string };
+}
+
 export interface ClientConfirmationBaseline {
   /** Sócios com indicação ativa quando o formulário abriu. */
   partnerIds: readonly string[];
   /** Documento canônico gravado, ou `null`. */
   document: string | null;
+  /** Ausente: quem chama não acompanha o dia. */
+  dueDay?: number | null;
 }
 
 export interface ClientConfirmationCurrent {
   partnerIds: readonly string[];
   choice: DocumentChoice;
-  /** O que está no campo de número (com ou sem máscara). */
   documentText: string;
-}
-
-export interface ClientConfirmationChanges {
-  partners: { before: string[]; after: string[]; division: string | null } | null;
-  document: { before: string; after: string } | null;
+  /** Texto do campo. Ausente quando a tela não acompanha o dia. */
+  dueDay?: string;
 }
 
 function sameSet(a: readonly string[], b: readonly string[]): boolean {
@@ -309,7 +322,28 @@ export function computeConfirmationChanges(
     document = { before: describeDocumentForDialog(baseline.document), after: afterText };
   }
 
-  return { partners, document };
+  const changes: ClientConfirmationChanges = { partners, document };
+  if (baseline.dueDay !== undefined && current.dueDay !== undefined) {
+    const afterDay = parseDueDayText(current.dueDay);
+    if (afterDay !== baseline.dueDay) {
+      changes.dueDay = {
+        before: baseline.dueDay === null ? "Não informado" : String(baseline.dueDay),
+        after: afterDay === null ? "Não informado" : String(afterDay),
+      };
+    }
+  }
+  return changes;
+}
+
+/** Vazio vira `null`. Texto fora de 1 a 31 também vira `null`: o campo já recusou antes do diálogo. */
+function parseDueDayText(value: string): number | null {
+  const text = value.trim();
+  if (!/^(?:[1-9]|[12]\d|3[01])$/.test(text)) return null;
+  return Number(text);
+}
+
+export function isDueDayText(value: string): boolean {
+  return value.trim() === "" || /^(?:[1-9]|[12]\d|3[01])$/.test(value.trim());
 }
 
 export function needsConfirmation(changes: ClientConfirmationChanges): boolean {
@@ -363,6 +397,8 @@ export interface ClientFormValues {
   choice: DocumentChoice;
   document: string;
   monthlyValue: string;
+  /** Dia como a pessoa vê ("" ou "31"). Ausente nas comparações antigas. */
+  dueDay?: string;
   notes: string;
   partnerIds: readonly string[];
   /** Apelidos ativos, como aparecem na lista ("Modelo Ltda", "CPF 000.000.001-91"). */
@@ -392,6 +428,10 @@ export function listChangedValues(
   if (base.tradeName.trim() !== current.tradeName.trim()) changed.push({ label: CLIENT_FIELD_LABELS.tradeName, text: text(current.tradeName) });
   if (documentText(base) !== documentText(current)) changed.push({ label: CLIENT_FIELD_LABELS.document, text: documentText(current) });
   if (base.monthlyValue.trim() !== current.monthlyValue.trim()) changed.push({ label: CLIENT_FIELD_LABELS.monthlyValue, text: text(current.monthlyValue) });
+  if ((base.dueDay ?? "") !== (current.dueDay ?? "")) {
+    const day = (current.dueDay ?? "").trim();
+    changed.push({ label: CLIENT_FIELD_LABELS.dueDay, text: day === "" ? "—" : day });
+  }
   if (!sameSet(base.partnerIds, current.partnerIds)) changed.push({ label: CLIENT_FIELD_LABELS.partnerIds, text: list(names(current.partnerIds)) });
   if (JSON.stringify([...base.aliases].sort()) !== JSON.stringify([...current.aliases].sort())) {
     changed.push({ label: CLIENT_FIELD_LABELS.aliases, text: list(current.aliases) });

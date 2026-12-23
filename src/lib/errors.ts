@@ -15,6 +15,7 @@ import {
   type CadastroHint,
   type DatabaseErrorContext,
 } from "./cadastro-errors";
+import { mapCompetenciaError } from "./competencia-errors";
 
 export type { CadastroErrorDetails, CadastroHint, DatabaseErrorContext } from "./cadastro-errors";
 
@@ -48,8 +49,8 @@ export interface AppErrorOptions {
   message?: string;
   /** Erro original. Só para log; nunca exibido. */
   cause?: unknown;
-  /** Chave estável do erro do banco (contrato 6.3 da CAD-001), quando houver. */
-  hint?: CadastroHint;
+  /** Chave estável do erro do banco, quando houver. Cadastro ou competência. */
+  hint?: string;
   /** Dados estruturados que a tela usa junto com a mensagem (dono do documento, lista de clientes...). */
   details?: CadastroErrorDetails;
 }
@@ -57,7 +58,7 @@ export interface AppErrorOptions {
 export class AppError extends Error {
   readonly code: AppErrorCode;
   readonly field?: string;
-  readonly hint?: CadastroHint;
+  readonly hint?: string;
   readonly details?: CadastroErrorDetails;
 
   constructor(code: AppErrorCode, options: AppErrorOptions = {}) {
@@ -75,8 +76,8 @@ export interface ActionError {
   code: AppErrorCode;
   message: string;
   field?: string;
-  /** Chave estável do erro (ex.: "STALE_VERSION", "POSSIBLE_DUPLICATE"); só quando o banco informou. */
-  hint?: CadastroHint;
+  /** Chave estável do erro (ex.: "STALE_VERSION", "COMPETENCY_CLOSED"); só quando o banco informou. */
+  hint?: string;
   /** Dados estruturados do erro, serializáveis (Server Action -> tela). */
   details?: CadastroErrorDetails;
 }
@@ -142,6 +143,15 @@ export function mapDatabaseError(error: unknown, context?: DatabaseErrorContext)
         field: cadastro.field,
         hint: cadastro.hint,
         details: cadastro.details,
+      });
+    }
+    const competencia = mapCompetenciaError(error);
+    if (competencia) {
+      return new AppError(competencia.code, {
+        cause: error,
+        message: competencia.message,
+        field: competencia.field,
+        hint: competencia.hint,
       });
     }
     if (typeof error.code === "string") {

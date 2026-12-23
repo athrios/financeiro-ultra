@@ -5,14 +5,16 @@ import type { SessionState } from "../auth";
 
 /**
  * Quem pode enviar e quem pode ler comprovantes (02-modelagem-dados.md: `private.can_operate()`
- * para enviar e `private.can_read_business()` para ler). Papel Sócio fica de fora até a
- * P-02b; usuário sem papel e inativo nunca chegam a um perfil ativo (ver `loadSession`).
+ * para enviar e `private.can_read_business()` para ler).
+ *
+ * Com a mudança 4 (23/12/2026): PARTNER entra em PROOF_READ_ROLES, pois `can_read_business()`
+ * agora inclui PARTNER. Não entra em PROOF_UPLOAD_ROLES.
  *
  * Esta checagem só dá a resposta cedo e clara. A barreira real é o RLS do banco (tabela e
- * storage), que repete a mesma regra.
+ * storage), que repete a mesma regra via `can_read_business()`.
  */
 export const PROOF_UPLOAD_ROLES: readonly UserRole[] = ["ADMINISTRATOR", "OPERATOR"];
-export const PROOF_READ_ROLES: readonly UserRole[] = ["ADMINISTRATOR", "OPERATOR", "VIEWER"];
+export const PROOF_READ_ROLES: readonly UserRole[] = ["ADMINISTRATOR", "OPERATOR", "VIEWER", "PARTNER"];
 
 export function canUploadProof(role: UserRole): boolean {
   return PROOF_UPLOAD_ROLES.includes(role);

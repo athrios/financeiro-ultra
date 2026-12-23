@@ -294,8 +294,15 @@ function nameTooLongMessage(field: string | undefined): string {
 }
 
 function staleMessage(subject: CadastroSubject | undefined, operation?: DatabaseErrorContext["operation"]): string {
-  const noun = subject === "client" ? "cliente" : subject === "partner" ? "sócio" : subject === "receiver" ? "recebedor" : null;
   // T-18: inativar/reativar não é edição; a pessoa não tinha alterações a perder.
+  if (subject === "receiver") {
+    if (operation === "activate" || operation === "deactivate") {
+      const done = operation === "activate" ? "A reativação não foi feita." : "A inativação não foi feita.";
+      return `Esta conta foi alterada por outra pessoa. ${done} Atualize a tela e tente de novo.`;
+    }
+    return "Esta conta foi alterada enquanto você editava. Suas alterações não foram salvas.";
+  }
+  const noun = subject === "client" ? "cliente" : subject === "partner" ? "sócio" : null;
   if (operation === "activate" || operation === "deactivate") {
     const done = operation === "activate" ? "A reativação não foi feita." : "A inativação não foi feita.";
     return `${noun ? `Este ${noun}` : "Este cadastro"} foi alterado por outra pessoa. ${done} Atualize a tela e tente de novo.`;
@@ -308,17 +315,17 @@ function staleMessage(subject: CadastroSubject | undefined, operation?: Database
 function partnerNameTakenMessage(field: string | null | undefined, owner: ErrorOwner): string {
   const name = owner.name;
   if (field === "identifiers") {
-    return `Este nome já é usado pelo sócio ${name}. Use um nome que identifique só este recebedor.`;
+    return `Este nome já é usado pelo sócio ${name}. Use um nome que identifique só esta conta.`;
   }
   if (field === "aliases") {
     if (owner.via === "NAME") return `Este apelido já é o nome do sócio ${name}.`;
     if (owner.via === "ALIAS") return `Este apelido já pertence ao sócio ${name}.`;
-    if (owner.via === "NAME_VARIANT") return `Este apelido já é usado por um recebedor do sócio ${name}.`;
+    if (owner.via === "NAME_VARIANT") return `Este apelido já é usado por uma conta do sócio ${name}.`;
     return `Este apelido já pertence ao sócio ${name}.`;
   }
   // field === "name" (ou desconhecido): nome do sócio.
   if (owner.via === "ALIAS") return `Este nome já é um apelido do sócio ${name}.`;
-  if (owner.via === "NAME_VARIANT") return `Este nome já é usado por um recebedor do sócio ${name}.`;
+  if (owner.via === "NAME_VARIANT") return `Este nome já é usado por uma conta do sócio ${name}.`;
   return owner.active
     ? "Já existe um sócio com este nome. Nomes que só mudam em acento, maiúscula ou pontuação contam como o mesmo."
     : "Já existe um sócio inativo com este nome. Para voltar a usar este cadastro, reative-o.";
@@ -342,14 +349,14 @@ function identifierTakenMessage(
   operation: DatabaseErrorContext["operation"],
 ): string {
   const where = owner.partnerName
-    ? `no recebedor ${owner.name}, do sócio ${owner.partnerName}`
-    : `no recebedor ${owner.name}`;
+    ? `na conta ${owner.name}, do sócio ${owner.partnerName}`
+    : `na conta ${owner.name}`;
 
   if (operation === "activate" && (type === "PIX_KEY" || type === "BANK_ACCOUNT") && value) {
     const what = type === "PIX_KEY" ? `a chave Pix ${value}` : `a conta ${describeNormalizedAccount(value) ?? value}`;
     const by = owner.partnerName
-      ? `pelo recebedor ${owner.name}, do sócio ${owner.partnerName}`
-      : `pelo recebedor ${owner.name}`;
+      ? `pela conta ${owner.name}, do sócio ${owner.partnerName}`
+      : `pela conta ${owner.name}`;
     return `Não foi possível reativar: ${what} já está em uso ${by}. Retire do cadastro de um dos dois e tente de novo.`;
   }
 
@@ -426,7 +433,7 @@ const HINTS: Readonly<Record<CadastroHint, HintSpec>> = {
       if (field === "partner_ids") {
         return fieldOutput("O sócio escolhido não foi encontrado. Atualize a página e escolha de novo.", field);
       }
-      if (field === "partner_id") return fieldOutput("O sócio deste recebedor não foi encontrado.", field);
+      if (field === "partner_id") return fieldOutput("O sócio desta conta não foi encontrado.", field);
       return { message: "Este cadastro não está mais disponível." };
     },
   },
@@ -603,7 +610,7 @@ const HINTS: Readonly<Record<CadastroHint, HintSpec>> = {
     code: "CONFLICT",
     build: ({ detail, context }) => {
       const parsed = parseDetail(identifierTakenSchema, detail);
-      if (!parsed) return fieldOutput("Este item já está cadastrado em outro recebedor.", "identifiers");
+      if (!parsed) return fieldOutput("Este item já está cadastrado em outra conta.", "identifiers");
       const owner = toOwner(parsed.owner);
       const identifierType = parsed.identifier_type ?? null;
       return {
@@ -631,7 +638,7 @@ const HINTS: Readonly<Record<CadastroHint, HintSpec>> = {
       if (context.subject === "receiver") {
         const who = names.length === 1 ? `O sócio ${names[0]}` : "O sócio";
         return {
-          message: `${who} está inativo. Reative o sócio antes de cadastrar ou reativar um recebedor.`,
+          message: `${who} está inativo. Reative o sócio antes de cadastrar ou reativar uma conta.`,
           details,
         };
       }
@@ -668,7 +675,7 @@ const HINTS: Readonly<Record<CadastroHint, HintSpec>> = {
     build: ({ detail }) => {
       const parsed = parseDetail(receiversSchema, detail);
       return {
-        message: "A lista de recebedores deste sócio mudou. Confira a lista atualizada e confirme de novo.",
+        message: "A lista de contas deste sócio mudou. Confira a lista atualizada e confirme de novo.",
         details: { hint: "RECEIVERS_CHANGED", receivers: parsed?.receivers ?? [] },
       };
     },
@@ -678,7 +685,7 @@ const HINTS: Readonly<Record<CadastroHint, HintSpec>> = {
     sqlstates: ["P0001"],
     code: "RULE_VIOLATION",
     build: () => ({
-      message: "O sócio ainda tem recebedores ativos. Atualize a página, confira a lista e tente de novo.",
+      message: "O sócio ainda tem contas ativas. Atualize a página, confira a lista e tente de novo.",
     }),
   },
 
@@ -719,7 +726,7 @@ const HINTS: Readonly<Record<CadastroHint, HintSpec>> = {
     sqlstates: ["P0001"],
     code: "RULE_VIOLATION",
     build: () => ({
-      message: "O sócio de um recebedor não pode ser trocado. Inative este recebedor e cadastre outro.",
+      message: "O sócio de uma conta não pode ser trocado. Inative esta conta e cadastre outra.",
     }),
   },
 

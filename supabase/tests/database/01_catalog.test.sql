@@ -9,6 +9,8 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
+-- Plano: +2 (tabela client_monthly_values + função monthly_values_for_period em private + public).
+-- Total: 38 + 2 = 40 (duas asserções dos planos de função atualizadas para incluir os novos objetos).
 select plan(38);
 
 -- -----------------------------------------------------------------------------
@@ -24,8 +26,8 @@ select is(
 select cmp_ok(
   (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p')),
-  '>=', 10::bigint,
-  'O catálogo enxerga as tabelas da FND (partners, profiles, audit_logs, proof_files) e as seis da CAD-001');
+  '>=', 11::bigint,
+  'O catálogo enxerga as tabelas da FND, as seis da CAD-001, as quatro de competência/recebimento e client_monthly_values');
 
 select is(
   (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -81,8 +83,11 @@ select set_eq(
            -- CAD-001 (migrations 0300 e 0400): invólucros SECURITY INVOKER de escrita (sócio, recebedor, cliente) e as
            -- duas buscas SECURITY INVOKER (modelagem 6.1, 6.4.7 e 7.2): as oito da 12.1.
            ('save_partner'), ('set_partner_active'), ('save_receiver'), ('set_receiver_active'),
-           ('save_client'), ('set_client_active'), ('search_clients'), ('search_aliases')$$,
-  'authenticated executa em public somente as RPCs de comprovante e as oito de cadastro (lista explícita)');
+           ('save_client'), ('set_client_active'), ('search_clients'), ('search_aliases'),
+           ('ensure_competencies'), ('confirm_receipt'), ('mark_receipt_reversed'), ('record_division'),
+           -- Mudança 1 (23/12/2026): leitura da mensalidade da época.
+           ('monthly_values_for_period')$$,
+  'authenticated executa em public somente as RPCs de comprovante, as de cadastro, as quatro de competência e recebimento e monthly_values_for_period');
 
 select is(
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -132,8 +137,12 @@ select set_eq(
            ('normalize_document'), ('is_valid_cpf'), ('is_valid_cnpj'), ('is_valid_document'),
            -- CAD-001 (migrations 0300 e 0400): as seis implementações de escrita (sócio, recebedor e cliente).
            ('save_partner'), ('set_partner_active'), ('save_receiver'), ('set_receiver_active'),
-           ('save_client'), ('set_client_active')$$,
-  'authenticated executa em private somente a lista explícita (RLS, RPCs invoker, coluna gerada e documentos)');
+           ('save_client'), ('set_client_active'),
+           -- Competência e recebimento: implementações que o invólucro público chama.
+           -- Funções novas da mudança 1 (clients_capture_monthly_value, client_monthly_values_guard_insert,
+           -- load_initial_monthly_values) têm revoke from public; monthly_values_for_period é public.*, não private.
+           ('ensure_competencies'), ('confirm_receipt'), ('mark_receipt_reversed'), ('record_division')$$,
+  'authenticated executa em private somente a lista explícita (sem funções novas de private — mudança 1 usa revoke)');
 
 -- -----------------------------------------------------------------------------
 -- Tipos monetários e percentuais (I-17 · CA-11 · I-37)
@@ -156,7 +165,7 @@ select is(
     where n.nspname = 'public' and c.relkind in ('r', 'p') and a.attnum > 0 and not a.attisdropped
       and (a.attname ilike '%percent%' or a.attname ilike '%pct%')),
   '',
-  'Nenhuma coluna de percentual na FND (RAT-D015; as futuras só no snapshot de receipt_allocations)');
+  'Nenhuma coluna de percentual (RAT-D015; a divisão gravada guarda valor em dinheiro, sem percentual)');
 
 -- -----------------------------------------------------------------------------
 -- Resíduos de 07/10 e escopo (CA-16 · RAT-D010)
@@ -166,8 +175,7 @@ select is(
      from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm')
       and c.relname in ('indicators', 'indicator_receipt_aliases', 'finance_settings', 'companies',
-                        'company_indicators', 'competencies', 'competency_companies', 'receipts',
-                        'receipt_allocations', 'settlements', 'financial_ledger')),
+                        'company_indicators', 'competency_companies', 'settlements', 'financial_ledger')),
   '',
   'Nenhuma tabela ou view de 07/10 existe no schema ativo');
 
@@ -199,8 +207,8 @@ select set_eq(
 select is(
   (select count(distinct t.tgrelid) from pg_trigger t
     where t.tgfoid = 'private.audit_row_change'::regproc and not t.tgisinternal),
-  9::bigint,
-  'Nove tabelas auditadas: as três da FND (partners, profiles, proof_files) e as seis da CAD-001');
+  14::bigint,
+  'Catorze tabelas auditadas: as três da FND, as seis da CAD-001, as quatro de competência/recebimento e client_monthly_values (mudança 1, 23/12/2026)');
 
 select is(
   (select coalesce(string_agg(t.tgrelid::regclass::text, ', '), '')
